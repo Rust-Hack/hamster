@@ -306,6 +306,11 @@
   .lo-bar{width:220px;max-width:100%;height:10px;border-radius:5px;background:var(--chip-locked);overflow:hidden;margin:-4px auto 14px}
   .lo-bar u{display:block;height:100%;background:#2E9E5E;border-radius:5px}
   .city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .big-btn.alt2{background:var(--card);color:var(--ink);border:1px solid var(--line);height:44px;font-size:15px}
+  .buy-grid .wcard{padding:8px 3px 7px}
+  .buy-grid .wcard .wn{text-align:center;line-height:1.15}
+  .buy-grid .wcard .cm{display:block;width:100%}.buy-grid .wcard .cm svg{display:block;width:100%;height:46px}
+  .buy-grid .wcard .wh{text-align:center;line-height:1.2}
   .city-grid .wcard .ws{min-height:2.4em}
   /* подсказки поверх окон магазина, города и гардероба (раньше прятались под ними) */
   #toast{position:fixed;top:auto;bottom:var(--toast-b,72px);transform:translate(-50%,8px);z-index:40;max-width:min(calc(100% - 28px),440px)}
@@ -608,15 +613,32 @@
     <div class="ward-grid city-grid" id="cityWork"></div>
     <div class="ward-grid city-grid" id="cityFun" hidden></div>
     <div id="cityDacha" hidden>
-      <p class="sheet-note" style="margin:0 2px 8px">Второй дом: можно кормить и укладывать спать, а ещё там гараж с машиной — её вечно надо чинить.</p>
-      <button type="button" class="big-btn" id="goDacha" style="margin:0 0 12px">🏡 Поехать на дачу</button>
-      <p class="sheet-note" style="margin:0 2px 8px">Уезжаешь сам? Оставь его на даче на 1–3 дня: шкалы не падают.</p>
+      <div id="dachaBuy"></div>
+      <div id="dachaOwn" hidden>
+        <p class="sheet-note" id="dachaOwnTxt" style="margin:0 2px 8px"></p>
+        <button type="button" class="big-btn" id="goDacha" style="margin:0 0 8px">🏡 Поехать на дачу</button>
+        <button type="button" class="big-btn alt2" id="dachaBetter" style="margin:0 0 8px" hidden>⬆️ Дача получше</button>
+      </div>
+      <p class="sheet-note" style="margin:6px 2px 6px">Уезжаешь сам? Отправь его погостить у бабушки на 1–3 дня: шкалы не падают.</p>
       <div class="tabs" id="cityVac">
         <button type="button" data-d="1">1 день</button>
         <button type="button" data-d="2">2 дня</button>
         <button type="button" data-d="3">3 дня</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="carSheet" hidden role="dialog" aria-modal="true" aria-labelledby="carTitle">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="carTitle">Машины 🚗</h2>
+      <button class="icon-btn" id="carClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="stats" id="carStats"></p>
+    <div id="carBuy"></div>
   </div>
 </div>
 
@@ -665,11 +687,11 @@
     <div class="tabs" id="lifeTabs" role="tablist" aria-label="Что показать">
       <button type="button" data-t="bars" class="on" role="tab">📊 Шкалы</button>
       <button type="button" data-t="info" role="tab">ℹ️ О нём</button>
-      <button type="button" data-t="more" role="tab">🏡 Отпуск</button>
+      <button type="button" data-t="more" role="tab">👵 Отпуск</button>
     </div>
     <div class="lrows" id="lifeRows" data-tab="bars"></div>
     <div id="lifeMore" hidden>
-      <p class="sheet-note" style="margin:0 2px 8px">Уезжаешь? Отправь его на дачу: пока он там, шкалы не падают.</p>
+      <p class="sheet-note" style="margin:0 2px 8px">Уезжаешь? Отправь его погостить у бабушки: пока он там, шкалы не падают.</p>
       <div class="tabs" id="vacBtns">
         <button type="button" data-d="1">1 день</button>
         <button type="button" data-d="2">2 дня</button>
@@ -993,12 +1015,7 @@ svg.innerHTML = `
     <circle cx="70" cy="-20" r="30" fill="#FFE27A"/>
     <g fill="#FFFFFF" opacity=".9"><ellipse cx="260" cy="-30" rx="46" ry="16"/><ellipse cx="290" cy="-42" rx="30" ry="14"/></g>
     <path d="M-600 330 Q-200 260 100 320 Q300 270 1000 320 V440 H-600 Z" fill="#9ED39B"/>
-    <g transform="translate(-40 200)" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round">
-      <path d="M-10 70 L90 0 L190 70 Z" fill="#D2463A"/>
-      <rect x="0" y="70" width="180" height="170" fill="#C58A52"/>
-      <path d="M0 110 H180 M0 150 H180 M0 190 H180" stroke="#A86F3B" stroke-width="3"/>
-      <rect x="110" y="100" width="50" height="50" fill="#BFE3FF"/><path d="M135 100 V150 M110 125 H160" stroke-width="3"/>
-    </g>
+    <g id="dachaHouse"></g>
     <g transform="translate(300 300)" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round">
       <path d="M-10 0 L60 -26 L130 0 Z" fill="#7A8794"/>
       <rect x="0" y="0" width="120" height="140" fill="#9AA3AB"/>
@@ -1033,37 +1050,34 @@ svg.innerHTML = `
     <g id="carPos" transform="translate(2 509) scale(.74 .9)">
       <g id="carG">
         <ellipse cx="200" cy="10" rx="214" ry="11" fill="rgba(0,0,0,.28)"/>
-        <g id="carBay" style="display:none">
-          <path d="M12 -58 L130 -72 L130 -38 L12 -38 Z" fill="#2E3138"/>
-          <rect x="36" y="-64" width="64" height="22" rx="5" fill="#5F656D" stroke="#2B1D14" stroke-width="3"/>
-          <circle cx="112" cy="-52" r="7" fill="#D62E3A" stroke="#2B1D14" stroke-width="2.5"/>
+        <g id="carLegs" style="display:none">
+          <rect x="140" y="-5" width="196" height="8" rx="4" fill="#5F656D" stroke="#2B1D14" stroke-width="2.5"/>
+          <circle cx="160" cy="6" r="5" fill="#1B1B1F" stroke="#2B1D14" stroke-width="2"/><circle cx="318" cy="6" r="5" fill="#1B1B1F" stroke="#2B1D14" stroke-width="2"/>
+          <rect x="176" y="-22" width="76" height="17" rx="8" fill="#1B1B1F" stroke="#2B1D14" stroke-width="2.5"/>
+          <circle cx="166" cy="-15" r="11" fill="#E6C9A6" stroke="#2B1D14" stroke-width="2.5"/><path d="M156 -20 Q166 -30 176 -19 L176 -14 Q166 -22 156 -14 Z" fill="#3B2A1E" stroke="#2B1D14" stroke-width="2"/>
+          <rect x="248" y="-22" width="140" height="11" rx="5" fill="#DCE3EC" stroke="#2B1D14" stroke-width="2.5"/>
+          <rect x="248" y="-11" width="140" height="11" rx="5" fill="#C4CEDA" stroke="#2B1D14" stroke-width="2.5"/>
+          <g id="carFoot1"><path d="M384 -26 h22 q14 0 14 9 v6 h-36 z" fill="#FFFFFF" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/><path d="M388 -14 h30" stroke="#2E9E5E" stroke-width="3.5"/></g>
+          <g id="carFoot2"><path d="M384 -12 h22 q14 0 14 9 v5 h-36 z" fill="#FFFFFF" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/><path d="M388 -1 h30" stroke="#2E9E5E" stroke-width="3.5"/></g>
         </g>
-        <path d="M6 -34 L8 -50 Q10 -62 30 -64 L130 -74 L186 -114 Q196 -120 210 -120 L296 -118 Q314 -116 326 -104 L384 -72 Q396 -64 396 -48 L396 -34 Q394 -24 384 -24 L16 -24 Q6 -24 6 -34 Z"
-          fill="#C9CDD3" data-cb="body" stroke="#2B1D14" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M40 -56 L130 -66 L330 -64 L380 -58" data-cb="hi" stroke="#EEF0F3" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
-        <path d="M140 -76 L190 -110 Q198 -114 208 -114 L292 -112 Q306 -111 316 -102 L352 -78 Z" fill="#3A4656" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M166 -90 L192 -106" stroke="#7F93AB" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-        <path d="M232 -113 V-78 M300 -110 L304 -78" data-cb="bodyS" stroke="#C9CDD3" stroke-width="7"/>
-        <path d="M8 -36 H394" stroke="#3A3A41" stroke-width="11"/>
-        <path d="M140 -76 V-30 M232 -78 V-30 M304 -78 Q306 -50 300 -30" stroke="#8F959C" stroke-width="3" fill="none"/>
-        <rect x="206" y="-66" width="16" height="5" rx="2" fill="#8F959C"/><rect x="276" y="-66" width="16" height="5" rx="2" fill="#8F959C"/>
-        <path d="M146 -80 l-16 -4 l-2 11 l16 2 z" data-cb="body" fill="#C9CDD3" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M10 -54 Q12 -61 34 -63 L46 -57 Q30 -52 12 -48 Z" fill="#FFF3C4" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M384 -72 Q396 -64 396 -52 L386 -54 L379 -70 Z" fill="#E2452F" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="${SEED}" transform="translate(20 -42) rotate(90) scale(.55)" fill="#F7C948" stroke="#2B1D14" stroke-width="1.5"/>
-        <ellipse cx="352" cy="-46" rx="13" ry="6" fill="#A0522D" opacity=".85"/><ellipse cx="62" cy="-30" rx="9" ry="4" fill="#A0522D" opacity=".75"/>
-        <circle cx="372" cy="-40" r="3" fill="#A0522D"/>
-        <path d="M250 -64 l24 16 M274 -64 l-24 16" stroke="#4F86D9" stroke-width="7" stroke-linecap="round"/>
-        <path d="M160 -56 q10 7 22 0" stroke="#8F959C" stroke-width="3" fill="none"/>
-        <path d="M46 -24 A42 42 0 0 1 130 -24 Z" fill="#1B1B1F"/><path d="M274 -24 A42 42 0 0 1 358 -24 Z" fill="#1B1B1F"/>
-        <g transform="translate(88 -16)"><circle r="30" fill="#1B1B1F" stroke="#2B1D14" stroke-width="3"/><circle r="19" fill="#D9DCE1" stroke="#2B1D14" stroke-width="2"/>
-          <path d="M0 -17 V17 M-16 -5 L16 5 M-16 5 L16 -5" stroke="#9AA3AB" stroke-width="4"/><circle r="5" fill="#8F959C" stroke="#2B1D14" stroke-width="1.5"/></g>
-        <g transform="translate(316 -16)"><circle r="30" fill="#1B1B1F" stroke="#2B1D14" stroke-width="3"/><circle r="17" fill="#2E3138" stroke="#5F656D" stroke-width="3"/>
-          <circle r="5" fill="#5F656D"/><circle cx="9" cy="0" r="2" fill="#8F959C"/><circle cx="-9" cy="0" r="2" fill="#8F959C"/><circle cx="0" cy="9" r="2" fill="#8F959C"/><circle cx="0" cy="-9" r="2" fill="#8F959C"/></g>
-        <g id="carHood"><path d="M10 -58 Q12 -64 30 -65 L130 -75 L132 -68 L30 -58 Z" data-cb="body" fill="#C9CDD3" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/></g>
+        <g id="carBody"></g>
+        <g id="carBay" style="display:none"></g>
+        <g id="carHood"></g>
         <g id="carGoldStars" style="display:none" fill="#FFF6C2" stroke="#8A6A10" stroke-width="2" stroke-linejoin="round">
           <path d="M96 -100 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z"/><path d="M356 -122 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 z"/><path d="M262 -142 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z"/>
         </g>
+        <g id="carTool" style="display:none">
+          <path d="M0 0 L96 -16" stroke="#2B1D14" stroke-width="19" stroke-linecap="round"/><path d="M0 0 L96 -16" stroke="#1B1B1F" stroke-width="13" stroke-linecap="round"/>
+          <path d="M-4 4 L-30 -20" stroke="#2B1D14" stroke-width="11" stroke-linecap="round"/><path d="M-4 4 L-30 -20" stroke="#B8C0C8" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-26 -30 a12 12 0 1 1 18 8 l-4 -6 l-8 0 z" fill="#B8C0C8" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"/>
+          <circle r="11" fill="#FFF6E5" stroke="#2B1D14" stroke-width="3"/>
+        </g>
+        <g id="carLamps" style="display:none">
+          <circle cx="22" cy="-52" r="26" fill="#FFF3A0" opacity=".55"/><circle cx="22" cy="-52" r="12" fill="#FFFFFF" opacity=".9"/>
+          <circle cx="388" cy="-58" r="22" fill="#FF8A7A" opacity=".5"/><circle cx="388" cy="-58" r="9" fill="#FFFFFF" opacity=".8"/>
+        </g>
+        <g id="carBoxG" style="display:none"><rect x="-26" y="-26" width="52" height="40" rx="3" fill="#C99A5B" stroke="#2B1D14" stroke-width="3.5"/><path d="M-26 -12 H26 M0 -26 V-12" stroke="#8B5E2B" stroke-width="3.5"/><rect x="-9" y="-10" width="18" height="6" fill="#FFF7EE" stroke="#2B1D14" stroke-width="1.5"/><text id="carBoxE" y="9" font-size="22" text-anchor="middle" stroke="none"></text></g>
+        <g id="carFx"></g>
         <g id="carSign" transform="translate(250 -100) rotate(-5) scale(1.7)"><rect x="-30" y="-11" width="60" height="22" rx="2" fill="#FFF7EE" stroke="#2B1D14" stroke-width="2.5"/>
           <text y="5" font-size="12" font-weight="900" text-anchor="middle" fill="#D62E3A" font-family="-apple-system,system-ui,sans-serif">РЕМОНТ</text></g>
         <g id="carSmoke" fill="#D6D9DE" opacity=".85">
@@ -1667,6 +1681,7 @@ function hiss(o){
 const SFX = {
   squeak:(p = 1, n = 2) => { for (let i = 0; i < n; i++) tone({ f:1500 * p, f2:2100 * p, t:.08, vol:.1, delay:i * .12 }); },
   boop:   () => tone({ f:700, f2:300, t:.13, vol:.18 }),
+  clink:  () => { tone({ type:'triangle', f:2300, f2:1900, t:.22, vol:.07 }); tone({ type:'sine', f:3400, f2:3100, t:.14, vol:.035, delay:.01 }); },   /* «дзынь» гаечного ключа */
   yo:     () => { tone({ type:'triangle', f:520, f2:760, t:.13, vol:.14 }); tone({ type:'triangle', f:780, f2:700, t:.15, vol:.12, delay:.14 }); tone({ f:2400, f2:3200, t:.05, vol:.05, delay:.3 }); },
   chime:  () => [1046, 1318, 1568].forEach((f, i) => tone({ type:'triangle', f, t:.24, vol:.09, delay:i * .09 })),
   fanfare:() => [784, 988, 1175, 1568].forEach((f, i) => tone({ type:'triangle', f, t:.3, vol:.1, delay:i * .12 })),
@@ -2371,6 +2386,7 @@ function onTap(z, now){
     const g = gumCenter();
     if (Math.hypot(P.downX - g.x, P.downY - g.y) < g.r + 10 && g.r > 8){ popGum(true, now); return; }
   }
+  if (FX.mode === 'under' && tapCar(true)) return;   /* хомяк под машиной: хомяка не видно, любой тык — по машине */
   if ((!z || z === 'belly' || z === 'feet') && tapCar()) return;   /* машина важнее живота хомяка там, где они налезают */
   if (!z){ if (tapPoop()) return; if (isNY() && !S.carry) throwSnow(P.downX, P.downY, now); return; }
   if (S.mood === 'sleep'){ setTrans('grumpy', 3200, now); return; }
@@ -2523,7 +2539,7 @@ function tick(){
   const stroking = !S.carry && !GAME.on && engaged && !!P.zone && now - P.lastMove < 120 && P.rub > 30;
   const fast = stroking && P.rub > FAST;
   if (now - LIFE.tickAt > 1000){ LIFE.tickAt = now; lifeTick(); }
-  lifeFrame(dt, now); hatchFrame(now); rideFrame(now); placeFrame(dt); gfFrame(dt, now);
+  lifeFrame(dt, now); hatchFrame(now); rideFrame(now); repairFrame(dt, now); placeFrame(dt); gfFrame(dt, now);
   if (stroking && LF.sleep) lifeWake(true);
 
   if (stroking){
@@ -2821,8 +2837,9 @@ function animate(dt, t, now, stroking){
   const inGar = onTrip() && LF.trip.sub === 'garage';
   const gm = gfMode();   /* '' | visit | date | car: где хомяк при ней (в игре её нет — и сдвига нет) */
   const GM = GF_LOOK[gm] || null;
+  const inYd = onTrip() && dachaYard();
   const ageT = GAME.on ? GAME_S : inGar ? stageOf().s * GAR_K : GM && gm === 'car' ? stageOf().s * GAR_K : GM ? Math.min(stageOf().s, GM.s) : onTrip() ? Math.min(stageOf().s, tripTall ? .84 : .9) : stageOf().s;   /* в городе сверху плашка — взрослый чуть меньше, голова ниже плашки */
-  AGE.dx += ((GAME.on ? 0 : inGar ? GAR_DX : GM ? GM.dx : 0) - AGE.dx) * (1 - Math.exp(-dt * 4));
+  AGE.dx += ((GAME.on ? 0 : inGar ? (FX.mode === 'hood' ? GAR_DX_FIX : GAR_DX) : GM ? GM.dx : inYd ? 46 : 0) - AGE.dx) * (1 - Math.exp(-dt * 4));
   if (AGE.snap){ AGE.cur = ageT; AGE.snap = false; } else AGE.cur += (ageT - AGE.cur) * (1 - Math.exp(-dt * 2.5));
   const agS = AGE.cur * AGE.mul;
   if (Math.abs(agS - AGE.set) > 1e-4 || Math.abs(AGE.dx - AGE.setDx) > .05){ AGE.set = agS; AGE.setDx = AGE.dx; ageG.setAttribute('transform', `translate(${AGE.dx.toFixed(2)} 0) translate(200 548) scale(${agS.toFixed(4)}) translate(-200 -548)`); }
@@ -3464,14 +3481,32 @@ const LIFE = { off:0, skip:0, synced:false, fresh:false, busy:false, again:false
 const lifeNow = () => Date.now() + LIFE.off + LIFE.skip;
 const veteran = () => collected.size > 0 || PST.total > 0;
 const LIFE_EPOCH = 2;   /* 2 — после обнуления 30.11.2026: старые хомяки на сервере не подхватываются */
-const newCar = () => ({ broken:true, fix:0, need:'battery', needAt:35, rides:0 });
+const newCar = () => ({ broken:true, fix:0, need:'battery', kind:'battery', needAt:35, rides:0 });
+/* Дача и машина покупаются (решение Глеба 30.11.2026: дача с «Подростка», машина со «Взрослого»). id не менять — по ним лежат сохранения.
+   Новое — только в конец. Допущение: цены и шансы — из плана; rideOk — шанс доехать, dateOk — на свидании, dateGain — 💞 за удачное свидание. */
+const DACHAS = [
+  { id:'six', e:'🏚️', name:'Шесть соток',   price:1500,  why:'есть, спать, настроение растёт', fun:6, clean:0, sleepK:1 },
+  { id:'bath', e:'🏡', name:'Дача с баней', price:4000,  why:'ещё и помыться: чистота растёт', fun:6, clean:8, sleepK:1 },
+  { id:'cot', e:'🏰', name:'Коттедж',       price:10000, why:'настроение и сон быстрее всех',   fun:12, clean:0, sleepK:1.4 }
+];
+const CARS = [
+  { id:'bucket', e:'🚗', name:'Ведро',     price:2000,  why:'ломается почти всегда',        rideOk:.25, dateOk:.5, dateGain:30, startBroken:true },
+  { id:'family', e:'🚙', name:'Семейная', price:6000,  why:'ломается в половине поездок',   rideOk:.5,  dateOk:.6, dateGain:30, startBroken:false },
+  { id:'rocket', e:'🏎️', name:'Ракета',    price:15000, why:'ломается редко, на свидании 💞 больше', rideOk:.9, dateOk:.9, dateGain:40, startBroken:false }
+];
+const dachaDef = (id = LF.dacha) => DACHAS.find(x => x.id === id) || null;
+const carDef = (id = LF.carM) => CARS.find(x => x.id === id) || null;
+const hasDacha = () => !!dachaDef();
+const hasCar = () => !!carDef();
+const newCarFor = id => { const m = carDef(id); return m && !m.startBroken ? { broken:false, fix:100, need:null, needAt:90, rides:0 } : newCar(); };
+const NOCAR = { broken:false, fix:0, need:null, needAt:90, rides:0 };   /* пустышка для чтения, когда машины нет */
 function newLife(kind, o = {}){
   const now = lifeNow(), adult = kind === 'adult';
   return { v:1, ver:o.ver || 0, born:now, t:now, age:adult ? 21 * D_MS : 0, name:o.name || 'Хамстер', hard:!!o.hard, named:adult,
            n:{ food:80, energy:85, clean:90, fun:75, health:100 }, fat:0, coins:o.coins != null ? o.coins : (adult ? 300 : 100),
            inv:Object.assign({ meal:2, milk:2, soap:5, tea:1 }, o.inv || {}), sick:0, sleep:0, auto:false, poopAt:0, poops:0,
            hosp:0, vac:0, dead:null, graves:o.graves || [], earn:{ d:'', g:0 }, gen:(o.gen || 0) + 1, own:o.own || [], xam:o.xam || 0, x19:o.x19 ? 1 : 0, xcar:o.xcar ? 1 : 0, nanny:0, epoch:LIFE_EPOCH,
-           car:o.car ? Object.assign({}, o.car) : newCar(), gf:null, hl:{ d:'', n:0, cur:-1, ban:'' } };
+           dc:1, dacha:o.dacha || '', carM:o.carM || '', car:o.carM ? (o.car ? Object.assign({}, o.car) : newCarFor(o.carM)) : null, gf:null, hl:{ d:'', n:0, cur:-1, ban:'' } };
 }
 let LF = store.get(LKEY, null);
 if (!LF || LF.v !== 1 || !LF.n){ LF = newLife(veteran() ? 'adult' : 'baby'); LIFE.fresh = true; }
@@ -3486,6 +3521,33 @@ const lifeAway = () => !!(LF.hosp || LF.vac || LF.dead || LF.trip);
 /* участок дачи — «второй дом»: там можно кормить и укладывать спать (в гараже и в городе — нет) */
 const dachaYard = () => !!(LF.trip && LF.trip.id === 'dacha' && !LF.trip.until && !LF.trip.sub && !LF.hosp && !LF.vac && !LF.dead);
 const awayNoYard = () => lifeAway() && !dachaYard();
+/* сон на даче: у коттеджа быстрее */
+const dachaSleepK = () => (LF.trip && LF.trip.id === 'dacha' && !LF.trip.date && !LF.trip.until) ? (dachaDef() || DACHAS[0]).sleepK : 1;
+/* дача — с «Подростка», машина — со «Взрослого»; купленное после смерти ждёт, пока новый малыш подрастёт (решение Глеба 01.12.2026) */
+const dachaAgeOk = () => stIdx(stageOf().k) >= 2, carAgeOk = () => stIdx(stageOf().k) >= 3;
+/* Старые сохранения: раньше дача и машина были у всех с рождения. dc:1 — «уже по-новому».
+   Подросток и взрослый получают «Шесть соток» (взрослый — ещё и «Ведро», с его ремонтом), малыш и школьник — ничего.
+   Если хомяк на даче, которой у него больше нет, — возвращаем домой. */
+function lifeMigrate(){
+  if (LF.dc !== 1){
+    const si = stIdx(stageOf().k);
+    const gd = !dachaDef() && si >= 2, gc = !carDef() && si >= 3;
+    if (gd) LF.dacha = 'six';
+    if (gc) LF.carM = 'bucket';
+    LF.dc = 1;
+    if (gd) LIFE.gift = gc ? 'дача «Шесть соток» и машина «Ведро»' : 'дача «Шесть соток»';
+  }
+  if (LF.dacha && !dachaDef()) LF.dacha = '';
+  if (LF.carM && !carDef()) LF.carM = '';
+  if (LF.carM){ if (!LF.car || typeof LF.car.fix !== 'number') LF.car = newCarFor(LF.carM); } else LF.car = null;
+  const T = LF.trip;
+  if (LF.car && !LF.car.kind && LF.car.broken) LF.car.kind = LF.car.need || 'battery';
+  if (T && ((T.id === 'dacha' && (!hasDacha() || !dachaAgeOk())) || (T.id === 'car' && (!hasCar() || !carAgeOk())))){
+    LF.trip = null; LIFE.homeFix = T.id === 'car' ? 'Вернулся домой: машина ждёт, пока он подрастёт' : 'Вернулся домой: дача ждёт, пока он подрастёт';
+    if (T.date && LF.gf) LF.gf.next = 0;
+  }
+}
+lifeMigrate();
 const needToilet = () => !!LF.poopAt && lifeNow() >= LF.poopAt;
 const avgNeed = () => (LF.n.food + LF.n.energy + LF.n.clean + LF.n.fun + LF.n.health) / 5;
 const AGE = { cur:1, set:-1, snap:true, mul:1, dx:0, setDx:-1 };
@@ -3516,7 +3578,7 @@ function simulate(to){
     n.food -= RATE.food * h * slow;
     n.clean -= (RATE.clean + LF.poops * 3) * h * slow;
     n.fun -= (asleep ? 1 : (RATE.fun + LF.poops * 2) * (hasF('tv') ? .8 : 1)) * h * nk;
-    n.energy += asleep ? 14 * h * (hasF('bed') ? 4 / 3 : 1) : -RATE.energy * h * nk;
+    n.energy += asleep ? 14 * h * Math.min(1.6, (hasF('bed') ? 4 / 3 : 1) * dachaSleepK()) : -RATE.energy * h * nk;
     const low = (n.food < 15) + (n.clean < 15) + (n.energy < 10) + (n.fun < 10);
     let dh = -4 * low * h * nk;
     if (LF.sick) dh -= (LF.sick === 2 ? 5 : 2) * h * nk;
@@ -3530,7 +3592,7 @@ function simulate(to){
       if (risk && Math.random() < 1 - Math.pow(1 - .1 * risk, h)){ LF.sick = 1; ev.push('sick'); }
     } else if (LF.sick === 1 && n.health < 30){ LF.sick = 2; ev.push('sicker'); }
     if (asleep && n.energy >= 100){ LF.sleep = 0; ev.push('woke'); }
-    if (LF.trip && LF.trip.id === 'dacha' && !LF.trip.date && !asleep) n.fun = Math.min(100, n.fun + 6 * h);
+    if (LF.trip && LF.trip.id === 'dacha' && !LF.trip.date && !asleep){ const dd = dachaDef() || DACHAS[0]; n.fun = Math.min(100, n.fun + dd.fun * h); if (dd.clean) n.clean = Math.min(100, n.clean + dd.clean * h); }
     if (!asleep && (!LF.trip || LF.trip.id === 'dacha') && n.energy <= 3){ LF.sleep = t; LF.auto = true; ev.push('fell'); }
     if (LF.trip && LF.poopAt && t + step >= LF.poopAt) LF.poopAt = 0;   /* в городе сходил сам */
     if (LF.poopAt && t + step >= LF.poopAt + 45 * 6e4){ LF.poops = Math.min(3, LF.poops + 1); LF.poopAt = 0; n.clean = Math.max(0, n.clean - 10); ev.push('poop'); }
@@ -3588,6 +3650,9 @@ function gfGranny(now){
 }
 function lifeTick(){
   const now = lifeNow();
+  if ((LIFE.gift || LIFE.homeFix) && !S.hatch && !LF.dead){
+    const m = LIFE.gift ? `🎁 Подарок за то, что ты с нами: ${LIFE.gift}` : LIFE.homeFix; LIFE.gift = LIFE.homeFix = null; toast(m, 5200);
+  }
   let ev;
   if (!LF.hard && !LF.vac && !LF.hosp && !LF.dead && now - (LF.t || now) > 2 * D_MS){ const gone = gfGranny(now); granny(now); ev = ['granny']; if (gone) ev.push('gfGone'); }
   else ev = simulate(now);
@@ -3687,7 +3752,7 @@ function renderFurn(){
 let trayKey = '', ovKey = null;
 function applyStage(){ const pl = onTrip() ? (LF.trip.sub || LF.trip.id) : ''; const cls = 'st-' + stageOf().k + (pl ? ' pl-' + pl : ''); if (svg.getAttribute('class') !== cls) svg.setAttribute('class', cls); }
 function renderLife(){
-  if (!LF.car || typeof LF.car.fix !== 'number') LF.car = newCar();   /* старое состояние без машины (сервер, адопция) */
+  if (LF.carM && (!LF.car || typeof LF.car.fix !== 'number')) LF.car = newCarFor(LF.carM);   /* старое состояние без машины (сервер, адопция) */
   const n = LF.n, away = lifeAway();
   NEEDS.forEach(d => { const v = Math.round(n[d.k]), x = needEls[d.k]; x.u.style.width = v + '%'; x.root.className = 'need' + (v < 25 ? ' low' : v < 50 ? ' mid' : ''); });
   coinsN.textContent = LF.coins;
@@ -3704,7 +3769,7 @@ function renderLife(){
   stage.classList.toggle('yard', onTrip() && dachaYard());
   if (onTrip() && (LF.trip.sub || LF.trip.id) === 'club') stage.classList.add('party'); else if (S.mood !== 'dance') stage.classList.remove('party');
   const bk = onTrip() ? placeBg() : ROOM + W.bg; if (bk !== LIFE.bgKey){ LIFE.bgKey = bk; applyWear(); }
-  renderFurn(); renderTripBar(); renderCar(); applyGoldCar();
+  renderFurn(); renderDachaArt(); renderTripBar(); renderCar(); applyGoldCar();
   const carDate = onTrip() && LF.trip.date && LF.trip.id === 'car';
   G('carDate').style.display = carDate ? '' : 'none';
   if (carDate){ G('carBay').style.display = 'none'; G('carHood').setAttribute('transform', ''); G('carSign').style.display = 'none'; G('carSmoke').style.display = 'none'; }   /* на свидании машина целая */
@@ -3896,7 +3961,7 @@ function renderOverlay(){
     'В хардкоре без ухода хомяк умирает по-настоящему. Семки и покупки остались у тебя.', 'Новый малыш 🐣', rebirth);
   else if (LF.hosp) ovCard('🏥', `${LF.name} в больнице`, `Без ухода он сильно заболел. Вернётся через ${leftTxt(LF.hosp - now)}.`,
     `Забрать сейчас · ${HOSP_OUT} 🌻`, hospOut, LF.coins < HOSP_OUT, `🚑 Сразу из больницы · ${XAM_HOSP} 🪙`, hospOutXam, !(LF.xam >= XAM_HOSP));
-  else ovCard('🏡', `${LF.name} отдыхает на даче`, `Шкалы не падают. Вернётся через ${leftTxt(LF.vac - now)}.`, 'Забрать домой', vacBack);
+  else ovCard('👵', `${LF.name} гостит у бабушки`, `Шкалы не падают. Вернётся через ${leftTxt(LF.vac - now)}.`, 'Забрать домой', vacBack);
 }
 function tripCancel(){
   const p = LF.trip && PLACES.find(x => x.id === LF.trip.id), dt = !!(LF.trip && LF.trip.date);
@@ -3919,7 +3984,7 @@ function hospOutXam(){
 function goVac(days){
   if (lifeAway()) return;
   LF.vac = lifeNow() + days * D_MS; LF.sleep = 0; ovKey = null;
-  lifeSheetEl.hidden = true; toast(`${LF.name} уехал на дачу 🏡`, 2600); lifeChanged();
+  lifeSheetEl.hidden = true; toast(`${LF.name} уехал к бабушке 👵`, 2600); lifeChanged();
 }
 function vacBack(){ LF.vac = 0; LF.t = lifeNow(); ovKey = null; toast('С возвращением! 🏠', 2200); SFX.squeak(1.1, 2); lifeChanged(); }
 
@@ -3928,6 +3993,8 @@ const cityEl = $('#city');
 function placeLock(p){
   if (p.from && stIdx(stageOf().k) < stIdx(p.from)) return `с возраста «${STAGES[stIdx(p.from)].name}»`;
   if (p.needStr && (LF.str || 0) < p.needStr) return `нужна сила ${p.needStr} 💪`;
+  if (p.id === 'dacha' && !hasDacha()) return 'нужна дача 🔒 (Город → Дача)';
+  if (p.id === 'dacha' && !dachaAgeOk()) return 'дача ждёт — с подростка 🔒';
   return '';
 }
 function renderCity(){
@@ -3945,10 +4012,11 @@ function renderCity(){
     });
   });
   $('#cityVac').querySelectorAll('button').forEach(b => { b.disabled = lifeAway(); });
+  renderDachaTab();
 }
 function cityTab(t){ $('#cityTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#cityWork').hidden = t !== 'work'; $('#cityFun').hidden = t !== 'fun'; $('#cityDacha').hidden = t !== 'dacha'; }
 $('#cityTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) cityTab(b.dataset.t); });
-function openCity(){ renderCity(); cityTab('work'); cityEl.hidden = false; }
+function openCity(){ DC.viewD = 'main'; DC.selD = ''; renderCity(); cityTab('work'); cityEl.hidden = false; }
 function goPlace(p){
   if (lifeAway()) return;
   const lock = placeLock(p);
@@ -3973,6 +4041,30 @@ $('#cityVac').addEventListener('click', e => { const b = e.target.closest('butto
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cityEl.hidden = true; });
 
 /* ---------- дача, гараж и вечно сломанная машина ---------- */
+/* дача: три рисунка дома (шесть соток — домик с грядками, с баней — дом и банька с паром, коттедж — двухэтажный) */
+const DACHA_ART = {
+  six:`<g transform="translate(52 -30)"><g stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"><path d="M-44 366 L16 308 L76 366 Z" fill="#9C5B3B"/><rect x="-34" y="366" width="100" height="74" fill="#C9A06A"/><path d="M-34 390 H66 M-34 414 H66" stroke="#A8803F" stroke-width="3"/>
+    <rect x="30" y="382" width="26" height="26" fill="#BFE3FF"/><path d="M43 382 V408 M30 395 H56" stroke-width="3"/><rect x="-22" y="394" width="22" height="46" fill="#7A4F2A"/><circle cx="-6" cy="418" r="2.5" fill="#FFE27A" stroke="none"/></g></g>
+    <g transform="translate(40 0)" stroke="#2B1D14" stroke-width="2.5"><rect x="-46" y="448" width="124" height="14" rx="6" fill="#7A5230"/><path d="M-36 448 q4 -16 8 0 M-14 448 q4 -16 8 0 M8 448 q4 -16 8 0 M30 448 q4 -16 8 0 M52 448 q4 -16 8 0" fill="#2E9E5E" stroke="#2E7D4F" stroke-width="4"/></g>`,
+  bath:`<g transform="translate(48 -30)"><g stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"><path d="M-54 350 L10 276 L74 350 Z" fill="#D2463A"/><rect x="-44" y="350" width="108" height="90" fill="#C58A52"/><path d="M-44 378 H64 M-44 406 H64" stroke="#A86F3B" stroke-width="3"/>
+    <rect x="22" y="368" width="30" height="30" fill="#BFE3FF"/><path d="M37 368 V398 M22 383 H52" stroke-width="3"/><rect x="-32" y="392" width="22" height="48" fill="#7A4F2A"/></g>
+    <g stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"><rect x="62" y="384" width="56" height="56" fill="#8B5A2B"/><path d="M62 408 H118" stroke="#6F4520" stroke-width="3"/><path d="M56 384 H124 L114 368 H66 Z" fill="#5F656D"/><rect x="96" y="326" width="13" height="44" fill="#9AA3AB"/><rect x="72" y="394" width="18" height="20" fill="#FFE9A8"/></g>
+    <g fill="#FFFFFF" stroke="#C9C9C9" stroke-width="1.5" opacity=".9"><circle cx="102" cy="318" r="7"><animate attributeName="cy" values="320;270" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2.4s" repeatCount="indefinite"/><animate attributeName="r" values="6;15" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="106" cy="318" r="7"><animate attributeName="cy" values="320;262" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="r" values="6;14" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle></g>`,
+  cot:`<g transform="translate(70 -30)"><g stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"><rect x="-66" y="262" width="164" height="178" fill="#EBDDC4"/><path d="M-66 354 H98" stroke="#C9B48F" stroke-width="3"/>
+    <path d="M-78 270 L16 186 L110 270 Z" fill="#8E2F2A"/><rect x="62" y="196" width="18" height="46" fill="#B46A4A"/><path d="M-72 270 H104" stroke-width="5"/>
+    <rect x="-52" y="286" width="32" height="40" fill="#BFE3FF"/><path d="M-36 286 V326 M-52 306 H-20" stroke-width="3"/><rect x="40" y="286" width="32" height="40" fill="#BFE3FF"/><path d="M56 286 V326 M40 306 H72" stroke-width="3"/>
+    <rect x="-14" y="284" width="34" height="46" rx="17" fill="#FFE9A8"/><path d="M3 284 V330" stroke-width="3"/>
+    <path d="M-60 336 H-6 M30 336 H92" stroke-width="5"/>
+    <rect x="-52" y="372" width="32" height="38" fill="#BFE3FF"/><path d="M-36 372 V410 M-52 391 H-20" stroke-width="3"/><rect x="40" y="372" width="32" height="38" fill="#BFE3FF"/><path d="M56 372 V410 M40 391 H72" stroke-width="3"/>
+    <rect x="-14" y="370" width="36" height="70" rx="4" fill="#6B3E1E"/><circle cx="14" cy="408" r="3" fill="#FFE27A" stroke="none"/><path d="M-24 440 V430 H32 V440" fill="#C9B48F"/></g>
+    <g fill="#F17BB0" stroke="#2B1D14" stroke-width="2"><circle cx="-44" cy="424" r="5"/><circle cx="-30" cy="429" r="5"/><circle cx="52" cy="424" r="5"/><circle cx="66" cy="429" r="5"/></g></g>`
+};
+let dachaKey = null;
+function renderDachaArt(){
+  const k = LF.dacha || 'six'; if (k === dachaKey) return; dachaKey = k;
+  G('dachaHouse').innerHTML = (DACHA_ART[k] || DACHA_ART.six);
+}
 const DACHA = { id:'dacha', e:'🏡', name:'Дача' };
 const PLACE_BG = { flyers:'street', courier:'street', admin:'pc', coach:'gym', gym:'gym', pc:'pc', club:'club', dacha:'dacha', garage:'garage' };
 const onTrip = () => !!(LF.trip && !LF.hosp && !LF.vac && !LF.dead);
@@ -3987,16 +4079,17 @@ const PARTS = [
 /* Пропорции как у человека и машины (замечание Глеба 30.11.2026): машина большая и от возраста не зависит —
    длина ~74% ширины сцены (400), высота ~0,78 роста взрослого хомяка. Хомяк в гараже и на свидании на машине стоит рядом,
    справа, и уменьшен до GAR_K от своего обычного размера (малыш и школьник — ещё меньше, машина та же). */
-const CAR_SX = .74, CAR_SY = .9, GAR_K = .33, GAR_DX = 146;
+const CAR_SX = .74, CAR_SY = .9, GAR_K = .33, GAR_DX = 146, GAR_DX_FIX = -34;   /* GAR_DX_FIX: хомяк подходит к открытому капоту */
 const CAR_AT = x => `translate(${(2 + x).toFixed(1)} 509) scale(${CAR_SX} ${CAR_SY})`;
 const partOf = id => PARTS.find(x => x.id === id);
 function breakCar(c, from){
   c.broken = true; c.fix = Math.round(from);
-  c.need = pick(PARTS).id; c.needAt = Math.min(92, c.fix + Math.round(rnd(12, 35)));
+  c.need = pick(PARTS).id; c.kind = c.need; c.needAt = Math.min(92, c.fix + Math.round(rnd(12, 35)));
 }
-if (!LF.car || typeof LF.car.fix !== 'number') LF.car = newCar();
 function goDacha(){
   if (lifeAway()) return;
+  if (!hasDacha()){ toast('🔒 Сначала купи дачу: Город → Дача', 2600); return; }
+  if (!dachaAgeOk()){ toast('🏡 Твоя дача ждёт — откроется с подростка', 2800); return; }
   if (LF.sleep) LF.sleep = 0;
   LF.trip = { id:'dacha', sub:'', start:lifeNow(), until:0 };
   cityEl.hidden = true; S.carry = null; tripKey = null;
@@ -4004,6 +4097,98 @@ function goDacha(){
   toast(`🏡 «${quipText('go_dacha')}»`, 2600);
   noteAct('trip'); lifeChanged();
 }
+/* ---------- покупка дачи и машины (с «Подростка» и со «Взрослого»; лучше — доплатить разницу, старая заменяется) ---------- */
+const DC = { selD:'', viewD:'main', selC:'' };
+const dachaPay = id => { const d = dachaDef(id), cur = dachaDef(); return d ? Math.max(0, d.price - (cur ? cur.price : 0)) : 0; };
+const carPay = id => { const m = carDef(id), cur = carDef(); return m ? Math.max(0, m.price - (cur ? cur.price : 0)) : 0; };
+const betterDachas = () => { const cur = dachaDef(); return DACHAS.filter(d => !cur || d.price > cur.price); };
+const betterCars = () => { const cur = carDef(); return CARS.filter(m => !cur || m.price > cur.price); };
+const rub = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+function buyDacha(id){
+  const d = dachaDef(id); if (!d) return false;
+  if (!dachaAgeOk()){ toast('🔒 Дача — с возраста «Подросток»', 2600); return false; }
+  if (lifeAway()){ toast('Сейчас он не дома — купишь, когда вернётся 🏠', 2600); return false; }
+  const cur = dachaDef();
+  if (cur && cur.price >= d.price){ toast(`${cur.e} У тебя уже «${cur.name}» — не хуже`, 2400); return false; }
+  const cost = dachaPay(id);
+  if (LF.coins < cost){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${rub(cost)} 🌻`, 2800); return false; }
+  LF.coins -= cost; LF.dacha = id; DC.selD = ''; DC.viewD = 'main';
+  audioInit(); SFX.fanfare(); confetti(); buzz('ok'); tripKey = null;
+  toast(`${d.e} «${d.name}» теперь твоя!` + (cur ? ` Доплатил ${rub(cost)} 🌻` : ` −${rub(cost)} 🌻`), 3200);
+  lifeChanged(); if (!cityEl.hidden) renderCity(); return true;
+}
+function buyCarM(id){
+  const m = carDef(id); if (!m) return false;
+  if (!hasDacha()){ toast('🔒 Сначала дача: машина стоит в гараже на даче', 2800); return false; }
+  if (!carAgeOk()){ toast('🔒 Машина — со «Взрослого»: нужны права', 2800); return false; }
+  const cur = carDef();
+  if (cur && cur.price >= m.price){ toast(`${cur.e} У тебя уже «${cur.name}» — не хуже`, 2400); return false; }
+  if (S.ride) return false;
+  if (LF.hosp || LF.vac || LF.dead || (LF.trip && (LF.trip.until || LF.trip.id !== 'dacha'))){ toast('Сейчас он не дома — купишь, когда вернётся 🏠', 2600); return false; }
+  const cost = carPay(id);
+  if (LF.coins < cost){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${rub(cost)} 🌻`, 2800); return false; }
+  LF.coins -= cost; LF.carM = id; LF.car = newCarFor(id); DC.selC = '';
+  carKey = null; FX.mode = ''; renderCarModel();
+  audioInit(); SFX.fanfare(); confetti(); buzz('ok'); tripKey = null;
+  toast(`${m.e} «${m.name}» твоя!` + (cur ? ` Доплатил ${rub(cost)} 🌻` : ` −${rub(cost)} 🌻`), 3200);
+  carSheetEl.hidden = true; lifeChanged();
+  if (onTrip() && LF.trip.sub === 'garage') setTimeout(() => say(m.startBroken ? 'Ну… она хотя бы моя' : 'Красотка! Поедем?'), 600);
+  return true;
+}
+/* карточки выбора: нажал — выбрал, кнопка внизу — купить */
+function buyCards(box, items, sel, onSel, onBuy, note){
+  box.textContent = '';
+  if (note){ const p = document.createElement('p'); p.className = 'sheet-note'; p.style.margin = '0 2px 8px'; p.textContent = note; box.appendChild(p); }
+  const grid = document.createElement('div'); grid.className = 'ward-grid buy-grid';
+  items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'wcard' + (it.lock ? ' locked' : '') + (sel === it.id ? ' on' : ''); b.dataset.id = it.id;
+    const a = document.createElement('span'); if (it.svg){ a.className = 'cm'; a.innerHTML = it.svg; } else { a.className = 'we'; a.textContent = it.e; }
+    const nm = document.createElement('span'); nm.className = 'wn'; nm.textContent = (it.svg ? it.e + ' ' : '') + it.name;
+    const ws = document.createElement('span'); ws.className = 'ws'; ws.textContent = it.lock || it.why;
+    b.append(a, nm, ws);
+    if (it.lock){ const wh = document.createElement('span'); wh.className = 'wh'; wh.textContent = it.why; b.appendChild(wh); }
+    else if (it.extra){ const wh = document.createElement('span'); wh.className = 'wh'; wh.textContent = it.extra; b.appendChild(wh); }
+    const wp = document.createElement('span'); wp.className = 'wp'; wp.textContent = rub(it.pay) + ' 🌻'; b.appendChild(wp);
+    b.addEventListener('click', () => { audioInit(); buzz('sel'); onSel(it); });
+    grid.appendChild(b);
+  });
+  box.appendChild(grid);
+  const it = items.find(x => x.id === sel && !x.lock);
+  if (it){
+    const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'big-btn'; bb.style.marginTop = '8px'; bb.dataset.act = 'buy';
+    bb.textContent = `Купить «${it.name}» · ${rub(it.pay)} 🌻`; bb.addEventListener('click', () => { audioInit(); onBuy(it); }); box.appendChild(bb);
+  }
+}
+function renderDachaTab(){
+  const own = hasDacha(), up = own && DC.viewD === 'up', ok = dachaAgeOk(), box = $('#dachaBuy'), ownBox = $('#dachaOwn');
+  box.hidden = own && !up; ownBox.hidden = !own || up;
+  if (!own || up){
+    const list = (up ? betterDachas() : DACHAS).map(d => ({ id:d.id, e:d.e, name:d.name, why:d.why, pay:dachaPay(d.id), lock:ok ? '' : '🔒 с подростка', extra:up ? 'доплата' : '' }));
+    if (!list.some(x => x.id === DC.selD)) DC.selD = '';
+    buyCards(box, list, DC.selD, it => { if (it.lock){ toast(`🔒 «${it.name}»: дача — с возраста «Подросток»`, 2600); return; } DC.selD = DC.selD === it.id ? '' : it.id; renderDachaTab(); }, it => buyDacha(it.id),
+      up ? 'Дача получше: платишь только разницу, старая заменится.' : ok ? 'Дачу покупают: выбери, копи семки 🌻. Второй дом: есть, спать, гараж для машины.' : 'Дача — второй дом с гаражом. Расти до «Подростка» и копи семки 🌻');
+    if (up){ const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'big-btn alt2'; bk.style.margin = '8px 0 4px'; bk.textContent = '← Назад'; bk.addEventListener('click', () => { DC.viewD = 'main'; DC.selD = ''; renderDachaTab(); }); box.appendChild(bk); }
+  } else {
+    const d = dachaDef();
+    $('#dachaOwnTxt').textContent = ok ? `${d.e} Твоя дача — «${d.name}»: ${d.why}. Гараж на ней есть у всех.` : `${d.e} Твоя дача «${d.name}» ждёт — откроется с подростка. Она никуда не денется.`;
+    const gb = $('#goDacha'); gb.disabled = !ok; gb.textContent = ok ? '🏡 Поехать на дачу' : '🔒 Дача ждёт — с подростка';
+    $('#dachaBetter').hidden = !ok || !betterDachas().length;
+  }
+}
+$('#dachaBetter').addEventListener('click', () => { DC.viewD = 'up'; DC.selD = ''; renderDachaTab(); });
+const carSheetEl = $('#carSheet');
+function renderCars(){
+  const cur = carDef(), ok = carAgeOk(), dc = hasDacha();
+  $('#carStats').textContent = `У тебя ${rub(LF.coins)} 🌻.` + (cur ? ` Сейчас: ${cur.e} «${cur.name}». Лучше — доплатишь разницу.` : ' Машину покупают: выбери и копи семки.');
+  const list = betterCars().map(m => ({ id:m.id, e:m.e, name:m.name, why:m.why, pay:carPay(m.id), svg:carMini(m.id), lock:!dc ? '🔒 сначала дача' : ok ? '' : '🔒 со взрослого, нужны права', extra:cur ? 'доплата' : '' }));
+  if (!list.some(x => x.id === DC.selC)) DC.selC = '';
+  if (!list.length){ const b = $('#carBuy'); b.textContent = ''; const p = document.createElement('p'); p.className = 'sheet-note'; p.textContent = '🏎️ У тебя лучшая машина. Дальше только гонять.'; b.appendChild(p); return; }
+  buyCards($('#carBuy'), list, DC.selC, it => { if (it.lock){ toast(`🔒 «${it.name}»: ${it.lock.replace('🔒 ', '')}`, 2600); return; } DC.selC = DC.selC === it.id ? '' : it.id; renderCars(); }, it => buyCarM(it.id));
+}
+function openCars(){ if (!onTrip()) return; renderCars(); carSheetEl.hidden = false; }
+$('#carClose').addEventListener('click', () => { carSheetEl.hidden = true; });
+carSheetEl.addEventListener('click', e => { if (e.target === carSheetEl) carSheetEl.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') carSheetEl.hidden = true; });
 /* «Домой» посреди свидания — с подтверждением: деньги за свидание не вернутся */
 const TRIP_ASK = { on:false, t:0 };
 function tripAsk(on){
@@ -4024,12 +4209,12 @@ let tripKey = null, tripTall = false;   /* tripTall: плашка в две ст
 function renderTripBar(){
   const bar = $('#tripBar');
   if (!onTrip()){ tripTall = false; if (!bar.hidden){ bar.hidden = true; tripKey = null; } return; }
-  const T = LF.trip, now = lifeNow(), c = LF.car, garage = T.sub === 'garage';
+  const T = LF.trip, now = lifeNow(), c = LF.car || NOCAR, garage = T.sub === 'garage', own = hasCar();
   const p = T.until ? tripPlace(T.id, T.date) : DACHA, gfL = T.date ? gfNow() : null;
-  const part = c.need ? partOf(c.need) : null, wantPart = garage && c.broken && part && c.fix >= c.needAt;
+  const part = c.need ? partOf(c.need) : null, wantPart = garage && carAgeOk() && c.broken && part && c.fix >= c.needAt;
   const need = !T.until && !garage ? (LF.n.food < 25 ? 'food' : LF.n.energy < 25 ? 'energy' : '') : '';
   const ask = !!(T.date && TRIP_ASK.on);
-  const key = [ask, T.id, T.sub, T.until ? Math.ceil((T.until - now) / 6e4) : '', Math.floor(c.fix), c.broken, c.need, wantPart, !!S.ride, need, !!LF.sleep, stageOf().k].join('|');
+  const key = [ask, T.id, T.sub, T.until ? Math.ceil((T.until - now) / 6e4) : '', Math.floor(c.fix), c.broken, c.need, wantPart, !!S.ride, need, !!LF.sleep, stageOf().k, carAgeOk(), LF.carM, LF.dacha, !!betterCars().length].join('|');
   if (key === tripKey) return;
   tripKey = key; bar.hidden = false;
   $('#tripHome').disabled = !!S.ride; $('#tripHome').textContent = ask ? 'Точно домой?' : '🏠 Домой';
@@ -4042,9 +4227,9 @@ function renderTripBar(){
     const b = document.createElement('span'); b.className = 'tb-bar'; const u = document.createElement('u');
     u.style.width = Math.round(clamp((now - T.start) / (T.until - T.start), 0, 1) * 100) + '%'; b.appendChild(u); txt.appendChild(b);
   } else {
-    line.textContent = garage ? (c.broken ? `🚗 Ремонт ${Math.floor(c.fix)}%` : '🚗 На ходу!') : '🏡 Дача';
+    line.textContent = garage ? (!own ? '🚗 Гараж пуст' : !carAgeOk() ? '🚗 Машина ждёт' : c.broken ? `🚗 Ремонт ${Math.floor(c.fix)}%` : '🚗 На ходу!') : '🏡 Дача';
     txt.appendChild(line);
-    if (garage && c.broken){ const b = document.createElement('span'); b.className = 'tb-bar'; const u = document.createElement('u'); u.style.width = Math.floor(c.fix) + '%'; b.appendChild(u); txt.appendChild(b); }
+    if (garage && own && carAgeOk() && c.broken){ const b = document.createElement('span'); b.className = 'tb-bar'; const u = document.createElement('u'); u.style.width = Math.floor(c.fix) + '%'; b.appendChild(u); txt.appendChild(b); }
   }
   const row = $('#tripRow'); row.textContent = '';
   setTimeout(syncTripBar, 0);
@@ -4052,15 +4237,20 @@ function renderTripBar(){
   const btn = (label, fn, inTop) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('click', e => { e.stopPropagation(); audioInit(); fn(); });
     if (inTop){ x.className = 'tb-sw'; top.insertBefore(x, $('#tripHome')); } else row.appendChild(x); return x; };
   tripTall = false;
-  const hint = t => { const x = document.createElement('span'); x.className = 'tb-hint'; x.textContent = t; row.appendChild(x); tripTall = true; };
+  const hint = t => { if (!t) return; const x = document.createElement('span'); x.className = 'tb-hint'; x.textContent = t; row.appendChild(x); tripTall = true; };
   if (!T.until){
-    const sw = btn(garage ? '🏡 Дача' : '🚗 Гараж', () => { if (S.ride) return; LF.trip.sub = garage ? '' : 'garage'; tripKey = null; buzz('sel'); lifeChanged(); if (!garage) setTimeout(() => say(LF.car.broken ? 'Опять она сломана…' : 'Красотка! Поедем?'), 700); }, true);
+    const sw = btn(garage ? '🏡 Дача' : '🚗 Гараж', () => { if (S.ride) return; LF.trip.sub = garage ? '' : 'garage'; tripKey = null; buzz('sel'); lifeChanged(); if (!garage) if (!hasCar()) setTimeout(openCars, 500); else setTimeout(() => say(LF.car.broken ? 'Опять она сломана…' : 'Красотка! Поедем?'), 700); }, true);
     sw.disabled = !!S.ride;
     if (need === 'food') hint('🍲 Голодный — покорми'); else if (need === 'energy' && !LF.sleep) hint('💡 Устал — уложи спать');
-    if (garage && !S.ride){
+    if (garage && !S.ride && !own){
+      btn('🚗 Выбрать машину', openCars); hint(stIdx(stageOf().k) < 3 ? '🔒 со взрослого' : '');
+    } else if (garage && !S.ride && !carAgeOk()){
+      hint('Машина ждёт в гараже — со взрослого');
+    } else if (garage && !S.ride){
       if (wantPart){ const bb = btn(`${part.e} Купить · ${part.price} 🌻`, buyPart); bb.setAttribute('aria-label', `Купить ${part.name} за ${part.price} семок`); }
       else if (c.broken) hint(stIdx(stageOf().k) < 1 ? 'Чинить — со школьника 🍼' : 'Тыкай по машине 🔧');
       else btn('🚗 Покататься', ride);
+      if (betterCars().length){ const ub = btn('⬆️ Получше', openCars); ub.setAttribute('aria-label', 'Машина получше'); }
     }
   }
 }
@@ -4073,18 +4263,187 @@ function syncTripBar(){
   stage.style.setProperty('--tb-b', b + 'px');
 }
 window.addEventListener('resize', () => setTimeout(syncTripBar, 60));
-function renderCar(){
-  if (!onTrip() || LF.trip.sub !== 'garage') return;
-  const c = S.ride && !S.ride.done ? { broken:false, fix:100 } : LF.car, open = c.broken && c.fix > 0;
-  G('carBay').style.display = open ? '' : 'none';
-  G('carHood').setAttribute('transform', open ? 'rotate(42 131 -74)' : '');
-  G('carSign').style.display = c.broken ? '' : 'none';
-  G('carSmoke').style.display = c.broken ? '' : 'none';
+/* ---------- рисунки машин (все свои, на марки не похожи); перед — слева, локальные координаты: земля y=0, длина ~400 ---------- */
+const wheelArt = (cx, cy, r, dim) => {
+  const f = v => (v).toFixed(1);
+  return `<g transform="translate(${cx} ${cy})"><circle r="${r}" fill="#1B1B1F" stroke="#2B1D14" stroke-width="3"/><circle r="${f(r * .62)}" fill="${dim ? '#2E3138' : '#D9DCE1'}" stroke="${dim ? '#5F656D' : '#2B1D14'}" stroke-width="2.5"/>` +
+    `<path d="M0 ${f(-r * .55)} V${f(r * .55)} M${f(-r * .5)} ${f(-r * .17)} L${f(r * .5)} ${f(r * .17)} M${f(-r * .5)} ${f(r * .17)} L${f(r * .5)} ${f(-r * .17)}" stroke="${dim ? '#5F656D' : '#9AA3AB'}" stroke-width="3.5"/><circle r="5" fill="#8F959C" stroke="#2B1D14" stroke-width="1.5"/></g>`;
+};
+const CAR_ART = {
+  bucket:{ cols:{ body:'#C9CDD3', hi:'#EEF0F3', bodyS:'#C9CDD3' }, hinge:[131, -74], sign:[250, -100], by:0, ex:[392, -30], wh:[316, -16],
+    hood:`<path d="M10 -58 Q12 -64 30 -65 L130 -75 L132 -68 L30 -58 Z" data-cb="body" fill="#C9CDD3" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>`,
+    body:`<path d="M6 -34 L8 -50 Q10 -62 30 -64 L130 -74 L186 -114 Q196 -120 210 -120 L296 -118 Q314 -116 326 -104 L384 -72 Q396 -64 396 -48 L396 -34 Q394 -24 384 -24 L16 -24 Q6 -24 6 -34 Z"
+          fill="#C9CDD3" data-cb="body" stroke="#2B1D14" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M40 -56 L130 -66 L330 -64 L380 -58" data-cb="hi" stroke="#EEF0F3" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M140 -76 L190 -110 Q198 -114 208 -114 L292 -112 Q306 -111 316 -102 L352 -78 Z" fill="#3A4656" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M166 -90 L192 -106" stroke="#7F93AB" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <path d="M232 -113 V-78 M300 -110 L304 -78" data-cb="bodyS" stroke="#C9CDD3" stroke-width="7"/>
+        <path d="M8 -36 H394" stroke="#3A3A41" stroke-width="11"/>
+        <path d="M140 -76 V-30 M232 -78 V-30 M304 -78 Q306 -50 300 -30" stroke="#8F959C" stroke-width="3" fill="none"/>
+        <rect x="206" y="-66" width="16" height="5" rx="2" fill="#8F959C"/><rect x="276" y="-66" width="16" height="5" rx="2" fill="#8F959C"/>
+        <path d="M146 -80 l-16 -4 l-2 11 l16 2 z" data-cb="body" fill="#C9CDD3" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M10 -54 Q12 -61 34 -63 L46 -57 Q30 -52 12 -48 Z" fill="#FFF3C4" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M384 -72 Q396 -64 396 -52 L386 -54 L379 -70 Z" fill="#E2452F" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="${SEED}" transform="translate(20 -42) rotate(90) scale(.55)" fill="#F7C948" stroke="#2B1D14" stroke-width="1.5"/>
+        <ellipse cx="352" cy="-46" rx="13" ry="6" fill="#A0522D" opacity=".85"/><ellipse cx="62" cy="-30" rx="9" ry="4" fill="#A0522D" opacity=".75"/>
+        <circle cx="372" cy="-40" r="3" fill="#A0522D"/>
+        <path d="M250 -64 l24 16 M274 -64 l-24 16" stroke="#4F86D9" stroke-width="7" stroke-linecap="round"/>
+        <path d="M160 -56 q10 7 22 0" stroke="#8F959C" stroke-width="3" fill="none"/>
+        <path d="M46 -24 A42 42 0 0 1 130 -24 Z" fill="#1B1B1F"/><path d="M274 -24 A42 42 0 0 1 358 -24 Z" fill="#1B1B1F"/>
+        <g transform="translate(88 -16)"><circle r="30" fill="#1B1B1F" stroke="#2B1D14" stroke-width="3"/><circle r="19" fill="#D9DCE1" stroke="#2B1D14" stroke-width="2"/>
+          <path d="M0 -17 V17 M-16 -5 L16 5 M-16 5 L16 -5" stroke="#9AA3AB" stroke-width="4"/><circle r="5" fill="#8F959C" stroke="#2B1D14" stroke-width="1.5"/></g>
+        <g transform="translate(316 -16)"><circle r="30" fill="#1B1B1F" stroke="#2B1D14" stroke-width="3"/><circle r="17" fill="#2E3138" stroke="#5F656D" stroke-width="3"/>
+          <circle r="5" fill="#5F656D"/><circle cx="9" cy="0" r="2" fill="#8F959C"/><circle cx="-9" cy="0" r="2" fill="#8F959C"/><circle cx="0" cy="9" r="2" fill="#8F959C"/><circle cx="0" cy="-9" r="2" fill="#8F959C"/></g>` },
+  family:{ cols:{ body:'#4FA79B', hi:'#A8E0D6', bodyS:'#4FA79B' }, hinge:[129, -76], sign:[262, -172], by:-2, ex:[394, -30], wh:[316, -16],
+    hood:`<path d="M10 -60 Q12 -66 30 -67 L128 -79 L130 -72 L30 -60 Z" data-cb="body" fill="#4FA79B" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>`,
+    body:`<path d="M6 -34 L8 -52 Q10 -64 30 -66 L128 -78 L148 -122 Q154 -134 168 -134 L352 -134 Q372 -134 380 -112 L392 -66 Q396 -56 396 -44 L396 -34 Q394 -24 384 -24 L16 -24 Q6 -24 6 -34 Z" fill="#4FA79B" data-cb="body" stroke="#2B1D14" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M40 -58 L128 -70 L340 -68 L384 -62" data-cb="hi" stroke="#A8E0D6" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M170 -134 V-141 M350 -134 V-141 M160 -141 H360" stroke="#2B1D14" stroke-width="5" stroke-linecap="round"/>
+      <rect x="214" y="-158" width="96" height="17" rx="6" fill="#B07A3E" stroke="#2B1D14" stroke-width="3.5"/><path d="M240 -158 V-141 M284 -158 V-141" stroke="#7A4F22" stroke-width="3"/>
+      <path d="M150 -80 L166 -118 Q168 -124 176 -124 L346 -124 Q360 -124 365 -110 L376 -80 Z" fill="#3A4656" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M170 -108 L186 -120" stroke="#8FA7C2" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <path d="M232 -124 V-80 M300 -124 V-80" data-cb="bodyS" stroke="#4FA79B" stroke-width="8"/>
+      <path d="M8 -36 H394" stroke="#3A3A41" stroke-width="11"/>
+      <path d="M150 -80 V-30 M232 -80 V-30 M300 -80 V-30 M376 -80 Q380 -52 374 -30" stroke="#2E7D73" stroke-width="3" fill="none"/>
+      <rect x="205" y="-66" width="16" height="5" rx="2" fill="#2E7D73"/><rect x="273" y="-66" width="16" height="5" rx="2" fill="#2E7D73"/><rect x="340" y="-66" width="16" height="5" rx="2" fill="#2E7D73"/>
+      <path d="M10 -56 Q12 -63 34 -65 L46 -59 Q30 -54 12 -50 Z" fill="#FFF3C4" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M388 -84 Q396 -68 396 -54 L386 -56 L382 -80 Z" fill="#E2452F" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="${SEED}" transform="translate(182 -48) rotate(90) scale(.7)" fill="#F7C948" stroke="#2B1D14" stroke-width="1.5"/>
+      <path d="M20 -34 H40 M20 -42 H36" stroke="#2E7D73" stroke-width="3" stroke-linecap="round"/>
+      <path d="M46 -24 A44 44 0 0 1 134 -24 Z" fill="#1B1B1F"/><path d="M272 -24 A44 44 0 0 1 360 -24 Z" fill="#1B1B1F"/>
+      ${wheelArt(90, -16, 31)}${wheelArt(316, -16, 31)}` },
+  rocket:{ cols:{ body:'#E2452F', hi:'#FF9B85', bodyS:'#E2452F' }, hinge:[119, -57], sign:[250, -118], by:10, ex:[396, -30], wh:[312, -14],
+    hood:`<path d="M10 -44 Q14 -51 36 -52 L118 -60 L120 -54 L36 -45 Z" data-cb="body" fill="#E2452F" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>`,
+    body:`<path d="M6 -30 L10 -42 Q14 -50 36 -52 L118 -60 L184 -86 Q198 -92 218 -92 L276 -92 Q296 -92 308 -82 L340 -60 L390 -54 Q398 -50 398 -40 L396 -32 Q394 -24 384 -24 L16 -24 Q6 -24 6 -30 Z" fill="#E2452F" data-cb="body" stroke="#2B1D14" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M30 -45 L336 -44" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M30 -37 L330 -37" stroke="#FFD34D" stroke-width="3" stroke-linecap="round"/>
+      <path d="M130 -61 L190 -84 Q202 -89 218 -89 L274 -89 Q290 -88 300 -80 L326 -62 Z" fill="#2A3550" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M150 -68 L186 -82" stroke="#8FA7C2" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <path d="M240 -88 L244 -62" data-cb="bodyS" stroke="#E2452F" stroke-width="7"/>
+      <path d="M366 -56 L374 -90 L404 -90 L400 -85 L386 -85 L382 -55 Z" data-cb="body" fill="#E2452F" stroke="#2B1D14" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M8 -33 H394" stroke="#3A3A41" stroke-width="9"/>
+      <circle cx="214" cy="-40" r="12" fill="#FFFFFF" stroke="#2B1D14" stroke-width="2.5"/><text x="214" y="-34.5" font-size="16" font-weight="900" text-anchor="middle" fill="#2B1D14" stroke="none" font-family="-apple-system,system-ui,sans-serif">7</text>
+      <path d="M10 -44 Q14 -50 36 -51 L52 -47 Q32 -41 12 -39 Z" fill="#FFF3C4" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M388 -54 Q398 -50 398 -42 L388 -42 Z" fill="#7A1020" stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M392 -30 h14 M392 -26 h14" stroke="#5F656D" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50 -24 A42 42 0 0 1 134 -24 Z" fill="#1B1B1F"/><path d="M270 -24 A42 42 0 0 1 354 -24 Z" fill="#1B1B1F"/>
+      ${wheelArt(92, -14, 27)}${wheelArt(312, -14, 27)}` }
+};
+const bayArt = by => `<g transform="translate(0 ${by})"><path d="M18 -60 L128 -74 L128 -50 L18 -50 Z" fill="#2E3138" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"/>` +
+  `<rect x="32" y="-86" width="66" height="32" rx="7" fill="#7F8790" stroke="#2B1D14" stroke-width="3"/><rect x="40" y="-95" width="18" height="11" rx="2" fill="#D62E3A" stroke="#2B1D14" stroke-width="2.5"/>` +
+  `<circle cx="112" cy="-68" r="10" fill="#9AA3AB" stroke="#2B1D14" stroke-width="3"/><path d="M112 -76 V-60 M104 -68 H120" stroke="#2B1D14" stroke-width="2.5"/><path d="M62 -86 q8 -16 24 -10" stroke="#2B1D14" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+const carMini = id => { const a = CAR_ART[id]; return `<svg viewBox="-8 -${id === 'family' ? 168 : id === 'rocket' ? 108 : 130} 436 ${(id === 'family' ? 168 : id === 'rocket' ? 108 : 130) + 22}" aria-hidden="true"><ellipse cx="200" cy="8" rx="206" ry="9" fill="rgba(0,0,0,.18)"/>${a.body}</svg>`; };
+
+/* рисунок машины в гараже: меняется, когда куплена другая */
+let carKey = null;
+function renderCarModel(){
+  const k = LF.carM || '';
+  if (k === carKey) return; carKey = k;
+  const a = CAR_ART[k];
+  G('carBody').innerHTML = a ? a.body : ''; G('carHood').innerHTML = a ? a.hood : ''; G('carBay').innerHTML = a ? bayArt(a.by) : '';
+  if (a) G('carSign').setAttribute('transform', `translate(${a.sign[0]} ${a.sign[1]}) rotate(-5) scale(1.7)`);
+  G('carHood').setAttribute('transform', ''); FX.hood = 0;
+  goldKey = null; applyGoldCar();
 }
-function tapCar(){
-  if (!onTrip() || LF.trip.sub !== 'garage' || S.ride) return false;
-  const p = fromHam(P.downX, P.downY);
-  if (!(p.x > -8 && p.x < 310 && p.y > 392 && p.y < 530)) return false;   /* вся машина: кузов, колёса, капот */
+/* ---------- ремонт: капот, ключ, искры, ноги из-под машины, коробка с запчастью, «Завелась!» ---------- */
+const FX = { mode:'', until:0, hitAt:-1e9, hood:0, doneAt:-1e9, box:null, parts:[], smokeAt:0, on:false, under:false, el:null, hoodT:0, lastHood:-1 };
+const FXE = () => FX.el || (FX.el = { legs:G('carLegs'), bay:G('carBay'), hood:G('carHood'), tool:G('carTool'), lamps:G('carLamps'), box:G('carBoxG'), boxE:G('carBoxE'), fx:G('carFx'), f1:G('carFoot1'), f2:G('carFoot2'), pos:G('carPos'), sign:G('carSign'), smoke:G('carSmoke') });
+const NSVG = 'http://www.w3.org/2000/svg';
+function cfSpawn(kind, x, y, o = {}){
+  const e = FXE(), n = document.createElementNS(NSVG, kind === 'smoke' ? 'circle' : 'path');
+  if (kind === 'smoke'){ n.setAttribute('r', o.r || 8); n.setAttribute('fill', o.color || '#E4E6EA'); n.setAttribute('stroke', '#9AA0A8'); n.setAttribute('stroke-width', 2); }
+  else { n.setAttribute('d', 'M0 -9 L3 -3 L9 0 L3 3 L0 9 L-3 3 L-9 0 L-3 -3 Z'); n.setAttribute('fill', o.color || '#FFD34D'); n.setAttribute('stroke', '#2B1D14'); n.setAttribute('stroke-width', 1.5); }
+  e.fx.appendChild(n);
+  FX.parts.push({ n, kind, x, y, vx:o.vx || 0, vy:o.vy == null ? -60 : o.vy, g:o.g || 0, life:0, max:o.life || .6, s:o.s || 1, grow:o.grow || 0 });
+  if (FX.parts.length > 70){ const q = FX.parts.shift(); q.n.remove(); }
+}
+function fxParts(dt){
+  for (let i = FX.parts.length - 1; i >= 0; i--){
+    const p = FX.parts[i]; p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const k = p.life / p.max;
+    if (k >= 1){ p.n.remove(); FX.parts.splice(i, 1); continue; }
+    const sc = p.kind === 'smoke' ? p.s + p.grow * k : p.s * (1 - k * .6);
+    p.n.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${sc.toFixed(2)})`);
+    p.n.setAttribute('opacity', (p.kind === 'smoke' ? .85 * (1 - k) : 1 - k * k).toFixed(2));
+  }
+}
+const carArtNow = () => CAR_ART[LF.carM] || null;
+const jobKind = c => c.kind || c.need || 'battery';   /* старая машина без kind — как у «Ведра»: капот */
+const jobMode = c => (jobKind(c) === 'wheel' || jobKind(c) === 'muffler') ? 'under' : 'hood';
+const inGarage = () => onTrip() && LF.trip.sub === 'garage' && hasCar() && !LF.trip.until && carAgeOk();
+function fxHit(c){
+  const now = clock(), mode = jobMode(c), a = carArtNow(); if (!a) return;
+  FX.mode = mode; FX.until = now + 1500; FX.hitAt = now;
+  const at = mode === 'under' ? (jobKind(c) === 'muffler' ? a.ex : a.wh) : [rnd(48, 84), -78 + a.by];
+  for (let i = 0; i < 4; i++) cfSpawn('spark', at[0] + rnd(-10, 10), at[1] + rnd(-6, 6), { vx:rnd(-90, 90), vy:rnd(-150, -40), g:420, life:.5, s:rnd(.7, 1.1), color:pick(['#FFD34D', '#FFFFFF', '#FF9B3D']) });
+  if (mode === 'under' || Math.random() < .5) cfSpawn('smoke', at[0] + rnd(-8, 8), at[1] - 10, { vx:rnd(-10, 20), vy:rnd(-50, -26), life:.9, r:7, s:1, grow:1.6 });
+  SFX.clink(); if (Math.random() < .5) tone({ type:'square', f:rnd(900, 1400), f2:rnd(500, 800), t:.06, vol:.04 });
+  SP.body.v += 2; SP.tilt.v += mode === 'hood' ? -34 : 0;
+}
+function fxDone(){
+  const now = clock(), a = carArtNow(); FX.mode = ''; FX.doneAt = now;
+  if (!a) return;
+  for (let i = 0; i < 9; i++) cfSpawn('smoke', a.ex[0] + rnd(-4, 8), a.ex[1] + rnd(-6, 4), { vx:rnd(40, 150), vy:rnd(-70, -10), life:rnd(.9, 1.5), r:rnd(9, 15), s:1, grow:rnd(1.6, 2.6), color:i % 3 ? '#D6D9DE' : '#F4F4F4' });
+  for (let i = 0; i < 5; i++) cfSpawn('spark', 20 + rnd(-14, 14), -52 + rnd(-14, 14), { vx:rnd(-60, 20), vy:rnd(-110, -30), g:200, life:.7, s:.9, color:'#FFF3A0' });
+  tone({ type:'sawtooth', f:60, f2:120, t:.5, vol:.07, lp:380 }); hiss({ ff:500, t:.5, vol:.1, a:.03 });
+}
+function fxBox(part){ FX.box = { t0:clock(), e:part.e }; FXE().boxE.textContent = part.e; tone({ type:'sine', f:150, f2:60, t:.18, vol:.14, delay:.45 }); }
+function fxReset(){
+  const e = FXE(); FX.mode = ''; FX.box = null; FX.doneAt = -1e9; FX.parts.forEach(p => p.n.remove()); FX.parts = [];
+  e.legs.style.display = 'none'; e.tool.style.display = 'none'; e.lamps.style.display = 'none'; e.box.style.display = 'none';
+  ageG.style.opacity = ''; FX.under = false; FX.hood = 0; FX.lastHood = -1; FX.on = false;
+}
+function repairFrame(dt, now){
+  if (!inGarage()){ if (FX.on || FX.parts.length || FX.hood) fxReset(); return; }
+  FX.on = true;
+  const e = FXE(), c = S.ride && !S.ride.done ? NOCAR : (LF.car || NOCAR), a = carArtNow(); if (!a) return;
+  if (FX.mode && now > FX.until) FX.mode = '';
+  const under = FX.mode === 'under', hood = FX.mode === 'hood';
+  if (under !== FX.under){ FX.under = under; ageG.style.opacity = under ? '0' : ''; e.legs.style.display = under ? '' : 'none'; }
+  e.tool.style.display = hood ? '' : 'none';
+  /* капот: открыт, пока машина в ремонте; плавно */
+  const open = (c.broken && c.fix > 0) || hood;
+  FX.hood += ((open ? 42 : 0) - FX.hood) * (1 - Math.exp(-dt * 9));
+  if (Math.abs(FX.hood - FX.lastHood) > .25){ FX.lastHood = FX.hood; e.hood.setAttribute('transform', FX.hood > .3 ? `rotate(${FX.hood.toFixed(1)} ${a.hinge[0]} ${a.hinge[1]})` : ''); }
+  e.bay.style.display = FX.hood > 3 ? '' : 'none';
+  if (hood){
+    const k = clamp(1 - (now - FX.hitAt) / 240, 0, 1), rot = -24 * k * k + Math.sin(now / 75) * 2.5;
+    e.tool.setAttribute('transform', `translate(90 ${-70 + a.by}) rotate(${rot.toFixed(1)})`);
+    if (now - FX.smokeAt > 320){ FX.smokeAt = now; cfSpawn('smoke', rnd(40, 100), -90 + a.by, { vx:rnd(-8, 8), vy:rnd(-46, -28), life:1.1, r:6, s:1, grow:1.8 }); }
+  }
+  if (under){
+    const k = clamp(1 - (now - FX.hitAt) / 220, 0, 1);
+    e.f1.setAttribute('transform', `rotate(${(Math.sin(now / 90) * 3 - k * 10).toFixed(1)} 384 -18)`); e.f2.setAttribute('transform', `rotate(${(Math.sin(now / 90 + 2) * 3 - k * 8).toFixed(1)} 384 -6)`);
+    if (now - FX.smokeAt > 380){ FX.smokeAt = now; cfSpawn('smoke', 250 + rnd(-60, 60), -26, { vx:rnd(-12, 12), vy:rnd(-30, -14), life:1, r:5, s:1, grow:1.4, color:'#CFC8BC' }); }
+  }
+  /* фары мигают после починки */
+  const dk = (now - FX.doneAt) / 1000;
+  e.lamps.style.display = dk >= 0 && dk < 1.6 && Math.floor(dk / .2) % 2 === 0 ? '' : 'none';
+  /* коробка прилетает сверху, подпрыгивает, исчезает со звёздочками */
+  if (FX.box){
+    const k = (now - FX.box.t0) / 1000;
+    if (k > 1.5){ FX.box = null; e.box.style.display = 'none'; for (let i = 0; i < 5; i++) cfSpawn('spark', 76, -110 + a.by, { vx:rnd(-70, 70), vy:rnd(-120, -30), g:300, life:.6, s:.9 }); }
+    else {
+      const fall = Math.min(1, k / .5), y = -330 + (-112 + a.by + 330) * fall * fall - (k > .5 && k < .75 ? Math.sin((k - .5) / .25 * Math.PI) * 26 : 0);
+      e.box.style.display = ''; e.box.setAttribute('transform', `translate(76 ${y.toFixed(1)}) rotate(${(k < .5 ? (1 - fall) * 18 : Math.sin(k * 20) * 2).toFixed(1)}) scale(${k > 1.2 ? Math.max(.1, 1 - (k - 1.2) * 3) : 1})`);
+    }
+  }
+  fxParts(dt);
+}
+function renderCar(){
+  renderCarModel();
+  const own = hasCar(), e = FXE();
+  e.pos.style.display = own ? '' : 'none';
+  if (!onTrip() || LF.trip.sub !== 'garage' || !own) return;
+  const c = S.ride && !S.ride.done ? { broken:false, fix:100 } : LF.car;
+  e.sign.style.display = c.broken ? '' : 'none';
+  e.smoke.style.display = c.broken ? '' : 'none';
+}
+function tapCar(any){
+  if (!onTrip() || LF.trip.sub !== 'garage' || S.ride || !hasCar()) return false;
+  if (!any){
+    const p = fromHam(P.downX, P.downY);
+    if (!(p.x > -8 && p.x < 310 && p.y > 392 && p.y < 530)) return false;   /* вся машина: кузов, колёса, капот */
+  }
   const c = LF.car, part = c.need ? partOf(c.need) : null;
   if (!c.broken){ say(pick(['Не трогай — она работает!', 'Работает — не чини'])); return true; }
   if (stIdx(stageOf().k) < 1){ say('Мне рано чинить машины 🍼'); return true; }
@@ -4092,34 +4451,31 @@ function tapCar(){
   if (part && c.fix >= c.needAt){ say(`Нужен ${part.name} ${part.e}`); SFX.boop(); return true; }
   c.fix = Math.min(100, c.fix + rnd(2.5, 4.5));
   LF.n.energy = Math.max(0, LF.n.energy - .5); LF.n.clean = Math.max(0, LF.n.clean - .4);
-  tone({ type:'square', f:rnd(900, 1400), f2:rnd(500, 800), t:.06, vol:.05 });
-  const h = toHam({ x:rnd(15, 75), y:rnd(450, 475) });
-  for (let i = 0; i < 4; i++) spawn('spark', h.x, h.y, { vy:rnd(-160, -60), vx:rnd(-120, 120), g:300, life:.5, vr:300, s:.6, color:pick(['#FFD34D', '#FFFFFF']) });
-  SP.body.v += 2; buzz('light'); LIFE.dirty = true;
-  if (part && c.fix >= c.needAt){ c.fix = c.needAt; setTimeout(() => say(`Без запчасти никак: нужен ${part.name} ${part.e}`), 200); }
+  buzz('light'); LIFE.dirty = true;
+  if (part && c.fix >= c.needAt){ c.fix = c.needAt; fxHit(c); setTimeout(() => say(`Без запчасти никак: нужен ${part.name} ${part.e}`), 200); }
   else if (c.fix >= 100){
-    c.broken = false; c.fix = 100; c.need = null;
+    c.broken = false; c.fix = 100; c.need = null; fxDone();
     quip('car_fixed'); SFX.fanfare(); confetti(); buzz('ok'); notice('🚗', 'Завелась!!! Можно покататься', 2600);
     if (!LF.xcar){ LF.xcar = 1; LF.xam = (LF.xam || 0) + XAM_CAR; lifeChanged(); setTimeout(() => toast(`🔧 Машина починена: +${XAM_CAR} 🪙 XAM`, 3000), 2900); }
-  } else if (Math.random() < .16) quip('car_tap');
+  } else { fxHit(c); if (Math.random() < .16) quip('car_tap'); }
   tripKey = null; renderTripBar(); renderCar();
   return true;
 }
 function buyPart(){
-  const c = LF.car, part = c.need ? partOf(c.need) : null; if (!part) return;
+  const c = LF.car, part = c && c.need ? partOf(c.need) : null; if (!part) return;
   if (LF.coins < part.price){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${part.price} 🌻`, 2600); return; }
-  LF.coins -= part.price; c.need = null;
-  SFX.chime(); buzz('ok'); toast(`${part.e} Купил ${part.name}. Чиним дальше 🔧`, 2200);
+  LF.coins -= part.price; c.kind = c.need; c.need = null;
+  SFX.chime(); buzz('ok'); fxBox(part); toast(`${part.e} Купил ${part.name}. Чиним дальше 🔧`, 2200);
   tripKey = null; lifeChanged();
 }
 function ride(){
   const c = LF.car;
-  if (c.broken || S.ride || !onTrip()) return;
-  if (stIdx(stageOf().k) < 2){ toast('🔒 Водить — с возраста «Подросток» (по даче можно и без прав)', 2800); return; }
+  if (!hasCar() || !c || c.broken || S.ride || !onTrip()) return;
+  if (!carAgeOk()){ toast('🚗 Машина ждёт в гараже — со взрослого', 2800); return; }
   if (LF.n.energy < 10){ toast('Нет сил за рулём — уложи его поспать 💡', 2600); return; }
   if (LF.sleep) lifeWake(false);
   /* исход решается сразу: «Домой» посреди пути ничего не отменяет, а кадры только показывают */
-  S.ride = { t0:clock(), ok:Math.random() < .25, done:false };
+  S.ride = { t0:clock(), ok:Math.random() < carDef().rideOk, done:false };
   c.rides = (c.rides || 0) + 1; LF.n.fun = Math.min(100, LF.n.fun + 15);
   if (S.ride.ok) LF.n.fun = Math.min(100, LF.n.fun + 20); else breakCar(c, rnd(10, 45));
   hiss({ ff:400, t:.9, vol:.12, a:.05 }); tone({ type:'sawtooth', f:70, f2:140, t:1, vol:.06, lp:400 });
@@ -4287,7 +4643,7 @@ function gfDateDone(T, p){
   const L = gfOf(g.id), gain = T.g || 15;
   g.love = clamp(g.love + gain, 0, 100); g.dates = (g.dates || 0) + 1;
   if (p.str) LF.str = Math.min(30, (LF.str || 0) + p.str);   /* сила — по окончании свидания, а не в начале */
-  if (T.id === 'car'){ const c = LF.car; c.rides = (c.rides || 0) + 1; if (!T.ok) breakCar(c, T.bf || rnd(10, 45)); }
+  if (T.id === 'car' && LF.car){ const c = LF.car; c.rides = (c.rides || 0) + 1; if (!T.ok) breakCar(c, T.bf || rnd(10, 45)); }
   if (g.love >= 25) g.low = 0;
   let text;
   if (T.id === 'car') text = T.ok ? `Прокатились с ветерком! С ${L.ins} вам весело 💞 +${gain}` : `Заглохли. Она хрюкала от смеха 🐷 💞 +${gain}`;
@@ -4493,8 +4849,9 @@ function gfDate(spotId){
   const bl = gfBlock(); if (bl){ toast(bl, 2600); return false; }
   const isCar = sp.id === 'car';
   if (isCar){
+    if (!hasCar()){ toast('🔒 Машины нет: купи её в гараже на даче (со «Взрослого»)', 2800); return false; }
     if (LF.car.broken){ toast('Машина сломана: почини её в гараже 🔧', 2600); return false; }
-    if (!gfStageOk()){ toast('Водить — с возраста «Подросток»', 2400); return false; }
+    if (!carAgeOk()){ toast('🚗 Машина ждёт в гараже — водить со «Взрослого»', 2600); return false; }
   }
   const lock = placeLock(sp); if (lock){ toast(`🔒 ${sp.e} ${sp.name}: ${lock}`, 2600); return false; }
   if (LF.n.food < 20){ toast('Он голодный — сначала покорми 🍲', 2600); return false; }
@@ -4503,8 +4860,9 @@ function gfDate(spotId){
   if (sp.xam && !(LF.xam >= sp.xam)){ noXam(sp.xam); return false; }
   const fav = L.favP === sp.id; let gain = sp.gain || (fav ? 30 : 15), ok = true, bf = 0;
   if (isCar){
-    ok = Math.random() < .5;   /* доезжают в половине случаев; поломка и «+10» — по окончании свидания */
-    if (ok) gain = 30; else { gain = 10; bf = Math.round(rnd(10, 45)); }
+    const cm = carDef();
+    ok = Math.random() < cm.dateOk;   /* шанс по модели («Ведро» — в половине случаев); поломка и «+10» — по окончании свидания */
+    if (ok) gain = cm.dateGain; else { gain = 10; bf = Math.round(rnd(10, 45)); }
   }
   LF.coins -= sp.price; if (sp.xam) LF.xam -= sp.xam;
   const now = lifeNow();
@@ -4544,7 +4902,7 @@ function hlBack(){ hlBody.appendChild(hlBtn('hl-back', '← Назад', () => {
 function hlSig(){
   const g = LF.gf;
   return [hlView, hlEl.hidden, LF.hl && LF.hl.n, LF.hl && LF.hl.cur, g ? Math.round(g.love) + ':' + g.mad + ':' + (g.visit > lifeNow() ? Math.ceil((g.visit - lifeNow()) / 6e4) : 0) + ':' + Math.ceil(gfPauseLeft() / 6e4) + ':' + gfMsg() + ':' + g.id : '-',
-          LF.coins, LF.xam, LF.car && LF.car.broken, LF.n.fun > 60, hlNote].join('|');
+          LF.coins, LF.xam, LF.car && LF.car.broken, LF.carM, LF.dacha, LF.n.fun > 60, hlNote].join('|');
 }
 function renderHl(force){
   gfEnsure(); hlDayFix();
@@ -4619,7 +4977,7 @@ function renderCard(L){
   grid.appendChild(hlBtn('hl-act', '📅 Свидание', () => { hlView = 'date'; renderHl(true); }));
   grid.appendChild(hlBtn('hl-act', L.favP === 'home' ? '🏠 Позвать в гости ⭐' : '🏠 Позвать в гости', gfVisit));
   hlBody.appendChild(grid);
-  if (LF.car && LF.car.broken) hlBody.appendChild(hx('p', 'sheet-note hl-car', '🚗 Почини машину (Город → Дача → Гараж) — и свози её покататься: это самое сильное свидание: 💞 до +30, если доедете (в половине случаев).'));
+  if (hasCar() && LF.car && LF.car.broken) hlBody.appendChild(hx('p', 'sheet-note hl-car', `🚗 Почини машину (Город → Дача → Гараж) — и свози её покататься: это самое сильное свидание: 💞 до +${carDef().dateGain}, если доедете.`));
   hlBody.appendChild(hlBtn('hl-leave', '💔 Расстаться', () => { hlView = 'leave'; renderHl(true); }));
 }
 function renderGifts(L){
@@ -4647,10 +5005,12 @@ function renderDates(L){
     b.addEventListener('click', () => { audioInit(); gfDate(sp.id); }); grid.appendChild(b);
   });
   hlBody.appendChild(grid);
-  const broken = LF.car && LF.car.broken;
-  const car = hlBtn('hl-car-btn', '🚗 Свидание на машине · 💞 до +30 (50%)', () => gfDate('car'), broken);
+  if (!hasDacha()) hlBody.appendChild(hx('p', 'sheet-note', '🏡 Дачу покупают с «Подростка»: Город → Дача.'));
+  const cm = carDef(), broken = !!(LF.car && LF.car.broken);
+  const wait = !!cm && !carAgeOk();
+  const car = hlBtn('hl-car-btn', wait ? '🔒 Свидание на машине · машина ждёт' : cm ? `🚗 Свидание на машине · 💞 до +${cm.dateGain} (${Math.round(cm.dateOk * 100)}%)` : '🔒 Свидание на машине · нужна машина', () => gfDate('car'), broken || !cm || wait);
   hlBody.appendChild(car);
-  hlBody.appendChild(hx('p', 'sheet-note', broken ? 'Машина сломана — почини в гараже, это награда за ремонт.' : 'Доедете в половине случаев (+30), иначе заглохнете: +10 и смех.'));
+  hlBody.appendChild(hx('p', 'sheet-note', !cm ? 'Машина — со «Взрослого», после дачи: Город → Дача → Гараж.' : wait ? 'Машина ждёт в гараже — со «Взрослого».' : broken ? 'Машина сломана — почини в гараже, это награда за ремонт.' : `Доедете с шансом ${Math.round(cm.dateOk * 100)}% (+${cm.dateGain}), иначе заглохнете: +10 и смех.`));
   const home = hx('p', 'sheet-note', 'В гости позвать — бесплатно (💞 +5).'); hlBody.appendChild(home);
   hlBack();
 }
@@ -4713,7 +5073,7 @@ function renderShop(){
   }
   if (shopTab === 'xam'){
     const gw = WEAR_ITEMS.find(x => x.id === 'goldchain'), worn = W.neck === 'goldchain';
-    shopCard('🌟', 'Золотая окраска', hasF('goldcar') ? 'машина золотая навсегда' : 'машина золотая навсегда: видна в гараже и на свидании на машине', hasF('goldcar') ? '✓' : XAM_GOLD, null, false, buyGoldCar, '🪙');
+    shopCard('🌟', 'Золотая окраска', hasF('goldcar') ? 'машина золотая навсегда' : !hasCar() ? '🔒 сначала купи машину' : 'машина золотая навсегда: видна в гараже и на свидании на машине', hasF('goldcar') ? '✓' : XAM_GOLD, null, !hasCar() && !hasF('goldcar'), buyGoldCar, '🪙');
     shopCard(gw.e, gw.name, itemOpen(gw) ? (worn ? 'надето ✓' : 'твоё — нажми, чтобы надеть') : 'одежда: видна на хомяке всегда', itemOpen(gw) ? '✓' : XAM_CHAIN, null, false, () => buyXamWear(gw), '🪙');
     shopCard('💐', 'Букет-сюрприз', LF.gf ? `девушке: 💞 +30, с анимацией` : 'девушке: 💞 +30 (сначала найди её в 📱)', XAM_BOUQ, null, !LF.gf, () => gfBouquet(), '🪙');
     shopCard('🍿', 'Свидание в кино', LF.gf ? 'час вдвоём: 💞 +25, настроение +40 (кафе: 💞 +15, +25)' : 'сначала найди девушку в 📱', XAM_CINEMA, null, !LF.gf, () => { if (!LF.gf){ toast('Сначала найди девушку в Хомлайке 📱', 2400); return; } if (LF.xam < XAM_CINEMA){ noXam(XAM_CINEMA); return; } if (gfDate('cinema')) shopEl.hidden = true; }, '🪙');
@@ -4739,6 +5099,7 @@ const noXamText = n => `Не хватает 🪙 XAM: нужно ${n}, у теб
 const noXam = n => toast(noXamText(n), 3600);
 function buyGoldCar(){
   if (hasF('goldcar')){ toast('🌟 Машина уже золотая — загляни в гараж', 2400); return; }
+  if (!hasCar()){ toast('🔒 Сначала купи машину: Город → Дача → Гараж (со взрослого)', 3000); return; }
   if (!(LF.xam >= XAM_GOLD)){ noXam(XAM_GOLD); return; }
   LF.xam -= XAM_GOLD; LF.own = (LF.own || []).concat('goldcar');
   SFX.fanfare(); buzz('ok'); confetti(); toast('🌟 Машина стала золотой навсегда! Смотри в гараже', 3200);
@@ -4765,8 +5126,9 @@ function buyNanny(){
 /* золотая окраска: красим по меткам data-cb; копии машины на свидании (use) берут цвет у оригинала */
 let goldKey = null;
 function applyGoldCar(){
-  const g = hasF('goldcar'); if (g === goldKey) return; goldKey = g;
-  const col = { body:g ? '#EDB92E' : '#C9CDD3', hi:g ? '#FFF1A8' : '#EEF0F3', bodyS:g ? '#EDB92E' : '#C9CDD3' };
+  const g = hasF('goldcar'), k = g + '|' + (LF.carM || ''); if (k === goldKey) return; goldKey = k;
+  const bc = (CAR_ART[LF.carM] || CAR_ART.bucket).cols;
+  const col = { body:g ? '#EDB92E' : bc.body, hi:g ? '#FFF1A8' : bc.hi, bodyS:g ? '#EDB92E' : bc.bodyS };
   G('carG').querySelectorAll('[data-cb]').forEach(e => { const k = e.dataset.cb; e.setAttribute(k === 'hi' || k === 'bodyS' ? 'stroke' : 'fill', col[k]); });
   G('carGoldStars').style.display = g ? '' : 'none';
 }
@@ -4918,7 +5280,7 @@ function hatchFrame(now){
   }
 }
 function rebirth(){
-  LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, hard:LF.hard, car:LF.car, xam:LF.xam, x19:LF.x19, xcar:LF.xcar });
+  LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, hard:LF.hard, car:LF.car, dacha:LF.dacha, carM:LF.carM, xam:LF.xam, x19:LF.x19, xcar:LF.xcar });
   LIFE.lastStage = 'baby'; ovKey = null; trayKey = ''; AGE.snap = true;
   lifeChanged(); applyWear();
   startHatch(openBirth);
@@ -4952,7 +5314,7 @@ birthForm.addEventListener('submit', e => {
   if (badName(v)){ birthMsg.textContent = 'Такое имя не подойдёт, придумай другое 🙂'; return; }
   birthName.blur();
   if (LF.dead){
-    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, car:LF.car, xam:LF.xam, x19:LF.x19, xcar:LF.xcar });
+    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, car:LF.car, dacha:LF.dacha, carM:LF.carM, xam:LF.xam, x19:LF.x19, xcar:LF.xcar });
     LIFE.lastStage = 'baby'; ovKey = null; trayKey = '';
   }
   birthEl.hidden = true;
@@ -4962,11 +5324,13 @@ birthForm.addEventListener('submit', e => {
 /* ---------- база: таблица hamster_life ---------- */
 function adopt(state, ver){
   LF = Object.assign(newLife('adult'), state);
+  LF.dc = state.dc === 1 ? 1 : 0;
+  if (!state.car) LF.car = null;
   LF.n = Object.assign({ food:80, energy:80, clean:80, fun:80, health:100 }, state.n || {});
   LF.inv = Object.assign({}, state.inv || {});
   LF.own = Array.isArray(state.own) ? state.own.slice() : [];
   if (typeof LF.xam !== 'number' || !(LF.xam >= 0)) LF.xam = 0;
-  if (!state.car || typeof state.car.fix !== 'number') LF.car = newCar();
+  lifeMigrate();
   LF.ver = ver; LIFE.fresh = false; AGE.snap = true; LIFE.lastStage = stageOf().k; trayKey = ''; ovKey = null;
   store.set(LKEY, LF);
   if (LF.named && (!birthEl.hidden || (!welEl.hidden && !LIFE.pending))){ birthEl.hidden = true; welEl.hidden = true; LIFE.birthShown = false; }
@@ -5159,12 +5523,15 @@ window.hamster = {
   life:{
     state:() => ({ stage:stageOf().k, age:ageDays(), n:Object.assign({}, LF.n), coins:LF.coins, xam:LF.xam || 0, nanny:LF.nanny || 0, x19:LF.x19 || 0, xcar:LF.xcar || 0, inv:Object.assign({}, LF.inv), sick:LF.sick, sleep:!!LF.sleep,
                    poopAt:LF.poopAt, poops:LF.poops, hosp:LF.hosp, vac:LF.vac, dead:!!LF.dead, fat:+LF.fat.toFixed(1), scale:+AGE.cur.toFixed(3), room:ROOM,
-                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), hatching:!!S.hatch, trip:LF.trip ? LF.trip.id : null, sub:LF.trip ? LF.trip.sub || '' : '', car:Object.assign({}, LF.car), riding:!!S.ride, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
+                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), hatching:!!S.hatch, trip:LF.trip ? LF.trip.id : null, sub:LF.trip ? LF.trip.sub || '' : '', car:Object.assign({}, LF.car), dacha:LF.dacha || '', carM:LF.carM || '', dc:LF.dc || 0, riding:!!S.ride, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
     skip(ms){ LIFE.skip += ms; lifeTick(); },
     set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
     grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
     room:(r, q) => setRoom(r, q), adopt:(st, v) => adopt(st, v), now:() => lifeNow(), ageT:t => { LF.t = t; }
   },
+  dc:{ buyDacha:id => buyDacha(id), buyCar:id => buyCarM(id), openCars:() => openCars(), ride:() => ride(), tap:() => tapCar(true), buyPart:() => buyPart(), DACHAS, CARS, dachaPay, carPay, migrate:() => lifeMigrate(),
+       fx:() => ({ mode:FX.mode, hood:+FX.hood.toFixed(1), box:!!FX.box, under:FX.under, legs:FXE().legs.style.display !== 'none', tool:FXE().tool.style.display !== 'none', lamps:FXE().lamps.style.display !== 'none', hamHidden:ageG.style.opacity === '0', parts:FX.parts.length, dx:+AGE.dx.toFixed(1) }),
+       fxPose:(mode, hood) => { FX.mode = mode; FX.until = clock() + 3e5; FX.hitAt = clock(); if (hood != null) FX.hood = hood; } },
   xam:{ check19:() => xamCheck19(), bouquet:() => gfBouquet(), nanny:() => buyNanny(), hosp:() => hospOutXam(), gold:() => buyGoldCar(), chain:() => buyXamWear(WEAR_ITEMS.find(x => x.id === 'goldchain')), put:() => lifePut() },
   tour:{ start:() => tourStart(), skip:() => tourEnd(), next:() => $('#tourNext').click(), go:i => { if (!TOURS.on) tourStart(); tourGo(i); },
          seen:tourSeen, reset:() => { store.set(TOUR_KEY, false); },
