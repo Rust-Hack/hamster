@@ -269,6 +269,7 @@
   .city-grid .wcard .ws{min-height:2.4em}
   /* подсказки поверх окон магазина, города и гардероба (раньше прятались под ними) */
   #toast{position:fixed;top:max(14px,env(safe-area-inset-top));z-index:40}
+  .stage.hatching .stage-btn,.stage.hatching #seedBtn,.stage.hatching #tray,.stage.hatching #hint{display:none}
   .chip-info{min-height:2.6em;margin:10px 4px 0;font-size:13.5px;line-height:1.35;text-align:center;color:var(--ink)}
 </style>
 </head>
@@ -741,6 +742,24 @@ svg.innerHTML = `
   </g>
 </g>
 <g id="poops">${POO_SVG}</g>
+<g id="nest" style="display:none">
+  <ellipse cx="200" cy="540" rx="124" ry="26" fill="#C99A5B" stroke="#2B1D14" stroke-width="4"/>
+  <g id="egg">
+    <g id="eggBot">
+      <path d="M138 468 Q136 540 200 542 Q264 540 262 468 L244 486 L226 466 L208 488 L190 466 L172 488 L154 466 Z" fill="#FFF6E5" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="226" cy="512" r="8" fill="#F2C14E" opacity=".7"/>
+    </g>
+    <g id="eggTop">
+      <path d="M138 468 Q140 358 200 354 Q260 358 262 468 L244 486 L226 466 L208 488 L190 466 L172 488 L154 466 Z" fill="#FFF6E5" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="176" cy="410" r="10" fill="#F2C14E" opacity=".7"/><circle cx="228" cy="394" r="7" fill="#F2A6A4" opacity=".8"/><circle cx="214" cy="440" r="6" fill="#F2C14E" opacity=".6"/>
+      <path d="M170 380 Q186 368 204 370" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9"/>
+    </g>
+    <path id="eggCrack" d="M140 468 L154 466 L172 488 L190 466 L208 488 L226 466 L244 486 L260 468" stroke="#2B1D14" stroke-width="3" fill="none" stroke-linejoin="round" opacity="0"/>
+  </g>
+  <path d="M84 536 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0" stroke="#A9773B" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M100 548 l30 -10 M146 552 l26 -12 M226 552 l28 -10 M270 548 l30 -8 M126 558 l40 -4 M236 558 l36 -6 M182 556 l34 -3" stroke="#E2B56E" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+
 <g id="ageG">
 <ellipse id="shadow" cx="200" cy="549" rx="134" ry="11" fill="rgba(40,25,10,.16)"/>
 <g id="hamG">
@@ -1641,7 +1660,7 @@ $('#nameDice').addEventListener('click', () => { nameInput.value = randomNick();
 /* знакомство: при первом заходе спросить ник (с готовым вариантом) */
 const welEl = $('#welcome'), welForm = $('#welForm'), welInput = $('#welInput'), welMsg = $('#welMsg');
 function openWelcome(){ if (ME.name) return; if (!birthEl.hidden){ LIFE.welcomeLater = true; return; } welInput.value = tgName() || randomNick(); welMsg.textContent = ''; welEl.hidden = false; }
-function closeWelcome(){ welEl.hidden = true; store.set('hamster.welcomed', true); if (LIFE.birthLater){ LIFE.birthLater = false; setTimeout(openBirth, 300); } }
+function closeWelcome(){ welEl.hidden = true; store.set('hamster.welcomed', true); if (LIFE.birthLater){ LIFE.birthLater = false; setTimeout(() => { LIFE.birthShown = true; startHatch(openBirth); }, 300); } }
 $('#welDice').addEventListener('click', () => { welInput.value = randomNick(); welMsg.textContent = ''; });
 $('#welSkip').addEventListener('click', () => { closeWelcome(); toast('Ок! Попасть в таблицу можно потом: кнопка 🏆 вверху', 3200); });
 $('#welRestore').addEventListener('click', () => { closeWelcome(); openBoard(); setTimeout(() => restoreInput.focus(), 80); });
@@ -1864,7 +1883,7 @@ function moveAll(e){
 }
 const isUI = e => e.target && e.target.closest && e.target.closest('button, #tray, #door, #lifeOv');
 stage.addEventListener('pointerdown', e => {
-  if (isUI(e)) return;
+  if (isUI(e) || S.hatch) return;
   if (P.id !== null && P.id !== e.pointerId) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   P.id = e.pointerId; P.type = e.pointerType; P.down = true;
@@ -2075,7 +2094,7 @@ function tick(){
   const stroking = !S.carry && !GAME.on && engaged && !!P.zone && now - P.lastMove < 120 && P.rub > 30;
   const fast = stroking && P.rub > FAST;
   if (now - LIFE.tickAt > 1000){ LIFE.tickAt = now; lifeTick(); }
-  lifeFrame(dt, now);
+  lifeFrame(dt, now); hatchFrame(now);
   if (stroking && LF.sleep) lifeWake(true);
 
   if (stroking){
@@ -2370,9 +2389,10 @@ function animate(dt, t, now, stroking){
   headG.setAttribute('transform', `translate(${(SP.hx.x + SP.hdx.x).toFixed(2)} ${SP.hdy.x.toFixed(2)}) rotate(${SP.tilt.x.toFixed(2)} 200 300) translate(200 292) scale(${(1 + sq * .6).toFixed(4)} ${(1 - sq).toFixed(4)}) translate(-200 -292)`);
   const bs = clamp(SP.body.x, -.1, .1), fat = 1 + (LF.fat || 0) * .0022;
   bodyG.setAttribute('transform', `translate(${SP.bdx.x.toFixed(2)} 0) translate(200 464) scale(${((1 + bs * .6) * fat).toFixed(4)} ${(1 - bs).toFixed(4)}) translate(-200 -464)`);
-  const ageT = GAME.on ? 1 : stageOf().s;
+  const ageT = GAME.on ? GAME_S : stageOf().s;
   if (AGE.snap){ AGE.cur = ageT; AGE.snap = false; } else AGE.cur += (ageT - AGE.cur) * (1 - Math.exp(-dt * 2.5));
-  if (Math.abs(AGE.cur - AGE.set) > 1e-4){ AGE.set = AGE.cur; ageG.setAttribute('transform', `translate(200 548) scale(${AGE.cur.toFixed(4)}) translate(-200 -548)`); }
+  const agS = AGE.cur * AGE.mul;
+  if (Math.abs(agS - AGE.set) > 1e-4){ AGE.set = agS; ageG.setAttribute('transform', `translate(200 548) scale(${agS.toFixed(4)}) translate(-200 -548)`); }
   earL.setAttribute('transform', `rotate(${clamp(SP.earL.x, -28, 28).toFixed(2)} 104 112)`);
   earR.setAttribute('transform', `rotate(${clamp(SP.earR.x, -28, 28).toFixed(2)} 296 112)`);
   const chTarget = F.cur.cheek + Math.min(S.seeds, 14) * .03;
@@ -2602,6 +2622,8 @@ function checkNewItems(announce){
 /* ---------- мини-игра «Лови семечки» ---------- */
 const hud = $('#gameHud'), gScore = $('#gScore'), gTime = $('#gTime'), gBig = $('#gameBig');
 const GAME_LEN = 20;
+/* В мини-игре хомяк любого возраста одного размера (раньше малыш вырастал до взрослого и закрывал сцену). */
+const GAME_S = .7, GAME_HALF = 150 / GAME_S;
 function startGame(){
   if (GAME.on || lifeAway()) return;
   if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
@@ -2625,8 +2647,9 @@ function spawnItem(t){
     n = el('g', {}, fx);
     el('path', { d:'M-5 -8 C6 -12 11 -2 7 9 C4 16 -6 15 -7 7 C-8 1 -9 -5 -5 -8 Z', fill:'#E2452F', stroke:C.line, 'stroke-width':2 }, n);
     el('path', { d:'M-3 -9 Q-1 -16 4 -17', stroke:C.green, 'stroke-width':3, fill:'none', 'stroke-linecap':'round' }, n);
-  } else n = el('path', { d:SEED, fill:kind === 'gold' ? C.gold : '#2E2E33', stroke:C.line, 'stroke-width':1.6 }, fx);
-  GAME.items.push({ n, kind, x:rnd(40, 360), y:-70, vy:rnd(150, 230) + t * 7, rot:rnd(0, 360), vr:rnd(-220, 220), s:kind === 'gold' ? 2.4 : kind === 'chili' ? 1.7 : 2 });
+  } else n = el('path', { d:SEED, fill:kind === 'gold' ? C.gold : '#2E2E33', stroke:kind === 'gold' ? C.line : '#F4E6CF', 'stroke-width':1.8 }, fx);   /* светлая кайма — видно и в тёмной теме */
+  GAME.items.push({ n, kind, x:200 + rnd(-160, 160) / GAME_S, y:548 + (-150 - 548) / GAME_S, vy:(rnd(150, 230) + t * 7) / GAME_S, rot:rnd(0, 360), vr:rnd(-220, 220),
+                   s:(kind === 'gold' ? 2.4 : kind === 'chili' ? 1.7 : 2) * 1.25 });
 }
 function catchItem(it, now){
   if (it.kind === 'chili'){
@@ -2666,7 +2689,7 @@ function updateGame(dt, now){
   if (GAME.phase === 'play'){
     const left = Math.max(0, GAME_LEN - t);
     gTime.textContent = String(Math.ceil(left));
-    if (P.down || (P.type === 'mouse' && P.over)) GAME.target = clamp(P.x, 70, 330);
+    if (P.down || (P.type === 'mouse' && P.over)) GAME.target = clamp(P.x, 200 - GAME_HALF, 200 + GAME_HALF);
     GAME.hx += (GAME.target - GAME.hx) * (1 - Math.exp(-dt * 16));
     GAME.spawnT -= dt;
     if (GAME.spawnT <= 0 && left > .7){ GAME.spawnT = Math.max(.3, .62 - t * .016); spawnItem(t); }
@@ -2675,8 +2698,8 @@ function updateGame(dt, now){
       const it = GAME.items[i];
       it.y += it.vy * dt; it.rot += it.vr * dt;
       it.n.setAttribute('transform', `translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot.toFixed(0)}) scale(${it.s})`);
-      if (it.y > my - 28 && it.y < my + 32 && Math.abs(it.x - mx) < 40){ catchItem(it, now); it.n.remove(); GAME.items.splice(i, 1); continue; }
-      if (it.y > 600){ it.n.remove(); GAME.items.splice(i, 1); }
+      if (it.y > my - 34 && it.y < my + 40 && Math.abs(it.x - mx) < 48){ catchItem(it, now); it.n.remove(); GAME.items.splice(i, 1); continue; }
+      if (it.y > 620){ it.n.remove(); GAME.items.splice(i, 1); }
     }
     if (left <= 0) endGame(now);
     return;
@@ -2690,8 +2713,8 @@ function updateGame(dt, now){
 $('#gameBtn').addEventListener('click', startGame);
 document.addEventListener('keydown', e => {
   if (!GAME.on || GAME.phase !== 'play') return;
-  if (e.key === 'ArrowLeft'){ GAME.target = clamp(GAME.target - 45, 70, 330); e.preventDefault(); }
-  if (e.key === 'ArrowRight'){ GAME.target = clamp(GAME.target + 45, 70, 330); e.preventDefault(); }
+  if (e.key === 'ArrowLeft'){ GAME.target = clamp(GAME.target - 60, 200 - GAME_HALF, 200 + GAME_HALF); e.preventDefault(); }
+  if (e.key === 'ArrowRight'){ GAME.target = clamp(GAME.target + 60, 200 - GAME_HALF, 200 + GAME_HALF); e.preventDefault(); }
 });
 
 /* ---------- Новый год: подарок дня, снег, снежки ---------- */
@@ -2917,7 +2940,7 @@ const stIdx = k => STAGES.findIndex(x => x.k === k);
 const lifeAway = () => !!(LF.hosp || LF.vac || LF.dead || LF.trip);
 const needToilet = () => !!LF.poopAt && lifeNow() >= LF.poopAt;
 const avgNeed = () => (LF.n.food + LF.n.energy + LF.n.clean + LF.n.fun + LF.n.health) / 5;
-const AGE = { cur:1, set:-1, snap:true };
+const AGE = { cur:1, set:-1, snap:true, mul:1 };
 const toHam = p => ({ x:200 + (p.x - 200) / AGE.cur, y:548 + (p.y - 548) / AGE.cur });
 const fromHam = (x, y) => ({ x:200 + (x - 200) * AGE.cur, y:548 + (y - 548) * AGE.cur });
 function baseMood(){
@@ -3248,7 +3271,7 @@ function renderOverlay(){
   if (!k){ ovEl.hidden = true; return; }
   ovEl.hidden = false;
   if (LF.dead) ovCard('🪦', `${LF.dead.name} прожил ${LF.dead.days} ${plural(LF.dead.days, 'день', 'дня', 'дней')}`,
-    'В хардкоре без ухода хомяк умирает по-настоящему. Семки и покупки остались у тебя.', 'Новый малыш 🐣', () => openBirth());
+    'В хардкоре без ухода хомяк умирает по-настоящему. Семки и покупки остались у тебя.', 'Новый малыш 🐣', rebirth);
   else if (LF.hosp) ovCard('🏥', `${LF.name} в больнице`, `Без ухода он сильно заболел. Вернётся через ${leftTxt(LF.hosp - now)}.`,
     `Забрать сейчас · ${HOSP_OUT} 🌻`, hospOut, LF.coins < HOSP_OUT);
   else if (LF.trip){
@@ -3438,10 +3461,54 @@ $('#vacBtns').addEventListener('click', e => { const b = e.target.closest('butto
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ shopEl.hidden = true; lifeSheetEl.hidden = true; } });
 
 /* ---------- рождение ---------- */
+/* Рождение: яйцо в гнёздышке качается, трескается — и вылупляется малыш. Потом окно с именем. */
+function startHatch(done){
+  if (S.hatch) return;
+  S.hatch = { t0:clock(), done, popped:false, taps:0 };
+  AGE.mul = 0; stage.classList.add('hatching');
+  G('nest').style.display = ''; G('nest').setAttribute('opacity', 1);
+  G('eggTop').setAttribute('transform', ''); G('eggBot').setAttribute('opacity', 1); G('eggCrack').setAttribute('opacity', 0);
+}
+function hatchFrame(now){
+  const H = S.hatch; if (!H) return;
+  const k = (now - H.t0) / 1000, egg = G('egg');
+  if (k < 2.2){
+    const a = Math.sin(k * 15) * (2 + k * 5);
+    egg.setAttribute('transform', `rotate(${a.toFixed(2)} 200 540)`);
+    if (H.taps < 3 && k > .45 + H.taps * .45){ H.taps++; SFX.pat(); buzz('light'); }
+    if (k > 1.5 && G('eggCrack').getAttribute('opacity') === '0'){ G('eggCrack').setAttribute('opacity', 1); SFX.crunch(); buzz('medium'); }
+    return;
+  }
+  egg.setAttribute('transform', '');
+  if (!H.popped){
+    H.popped = true; SFX.squeak(1.45, 3); buzz('ok');
+    setTimeout(() => say('Пи-пи! 🍼'), 300);
+  }
+  const p = k - 2.2;
+  G('eggTop').setAttribute('transform', `translate(${(-p * 160).toFixed(1)} ${(-p * 520 + p * p * 500).toFixed(1)}) rotate(${(-p * 260).toFixed(1)} 200 420)`);
+  G('eggBot').setAttribute('opacity', Math.max(0, 1 - p * 1.6).toFixed(2));
+  G('eggCrack').setAttribute('opacity', 0);
+  const t = Math.min(1, p / .6);
+  AGE.mul = t >= 1 ? 1 : 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
+  if (p > .65 && !H.sparks){ H.sparks = true; for (let i = 0; i < 10; i++) spawn(i % 3 ? 'spark' : 'heart', 200 + rnd(-140, 140), rnd(150, 420), { vy:rnd(-110, -50), vx:rnd(-40, 40), life:1.2, vr:180, s:.8 }); SFX.chime(); }
+  if (p > 1.2) G('nest').setAttribute('opacity', Math.max(0, 1 - (p - 1.2) / .5).toFixed(2));
+  if (p > 1.75){
+    G('nest').style.display = 'none'; AGE.mul = 1; stage.classList.remove('hatching');
+    S.hatch = null; S.lastAct = now;
+    if (H.done) H.done();
+  }
+}
+function rebirth(){
+  LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, hard:LF.hard });
+  LIFE.lastStage = 'baby'; ovKey = null; trayKey = ''; AGE.snap = true;
+  lifeChanged(); applyWear();
+  startHatch(openBirth);
+}
 function maybeBirth(){
   if (LF.named || LIFE.birthShown) return;
   if (!welEl.hidden){ LIFE.birthLater = true; return; }
-  openBirth();
+  LIFE.birthShown = true;
+  startHatch(openBirth);
 }
 function openBirth(){
   LIFE.birthShown = true;
@@ -3579,7 +3646,7 @@ window.hamster = {
   life:{
     state:() => ({ stage:stageOf().k, age:ageDays(), n:Object.assign({}, LF.n), coins:LF.coins, inv:Object.assign({}, LF.inv), sick:LF.sick, sleep:!!LF.sleep,
                    poopAt:LF.poopAt, poops:LF.poops, hosp:LF.hosp, vac:LF.vac, dead:!!LF.dead, fat:+LF.fat.toFixed(1), scale:+AGE.cur.toFixed(3), room:ROOM,
-                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), trip:LF.trip ? LF.trip.id : null, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
+                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), hatching:!!S.hatch, trip:LF.trip ? LF.trip.id : null, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
     skip(ms){ LIFE.skip += ms; lifeTick(); },
     set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
     grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
