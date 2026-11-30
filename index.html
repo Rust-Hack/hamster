@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F4EDE4">
 <meta name="description" content="Хамстер — погладь хомяка и собери все его качества.">
 <title>Хамстер</title>
@@ -246,6 +246,17 @@
   #ham.st-teen .jk{fill:#7B828C} #ham.st-teen .jk2{fill:#5F656D} #ham.st-teen .sl{stroke:#7B828C} #ham.st-teen .col path{fill:#6A7079}
   #ham.st-baby #browL,#ham.st-baby #browR{stroke-width:5}
   @media (prefers-reduced-motion: reduce){ .need.low i,.rooms button.alert::after,.tbtn.glow,#door{animation:none} }
+
+  /* весь экран без прокрутки и без увеличения двойным тапом */
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  html,body,.sheet-card,button,input,a{touch-action:manipulation}
+  body{min-height:0}
+  .app{height:100vh;height:100dvh;min-height:0}
+  .stage{min-height:200px;max-height:none}
+  .rooms{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .rooms button.pop{animation:pop .5s ease-out}
+  .coll-sheet .coll-head{margin-top:2px}
+  .chip-info{min-height:2.6em;margin:10px 4px 0;font-size:13.5px;line-height:1.35;text-align:center;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -318,21 +329,9 @@
     <button type="button" data-r="kitchen"><span class="re">🍳</span>Кухня</button>
     <button type="button" data-r="bath"><span class="re">🛁</span>Ванная</button>
     <button type="button" id="shopBtn"><span class="re">🛒</span>Магазин</button>
+    <button type="button" id="collBtn" aria-label="Качества и задание дня"><span class="re">🏅</span><span id="countMini">0/19</span></button>
   </nav>
 
-  <section class="coll" aria-label="Качества Хамстера">
-    <div class="coll-head">
-      <span>Качества</span><b id="count">0 / 19</b><span class="pets" id="petsNow" title="Сколько раз погладил">🖐 0</span><span class="sp"></span>
-      <button class="link-btn" id="resetBtn" type="button" hidden aria-label="Собрать качества заново">заново</button>
-    </div>
-    <button class="quest" id="quest" type="button"></button>
-    <div class="chips" id="chips"></div>
-    <p class="tip">«?» — подсказка, 🔒 — секретное качество.</p>
-    <div class="links">
-      <button class="link-btn install" id="installBtn" type="button" hidden>📲 На экран «Домой»</button>
-      <a class="link-btn install" id="tgLink" href="https://t.me/HamsterRustyBot?startapp" target="_blank" rel="noopener" hidden>✈️ Играть в Telegram</a>
-    </div>
-  </section>
 </main>
 
 <div class="sheet" id="ward" hidden role="dialog" aria-modal="true" aria-labelledby="wardTitle">
@@ -343,7 +342,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <p class="stats">Вещи открываются за качества и серию дней. Нажми, чтобы надеть или снять.</p>
+    <p class="stats">Одежду и фоны покупай в 🛒 Магазине за семки. Корона — за все 19 качеств, «Ночь» — за секрет, новогоднее — из подарков. Нажми, чтобы надеть или снять.</p>
     <div class="ward-grid" id="wardItems"></div>
     <h3 class="ward-h">Фон</h3>
     <div class="ward-grid" id="wardBgs"></div>
@@ -402,6 +401,28 @@
   </div>
 </div>
 
+<div class="sheet coll-sheet" id="collSheet" hidden role="dialog" aria-modal="true" aria-labelledby="collTitle">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="collTitle">Качества 🏅</h2>
+      <button class="icon-btn" id="collClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="coll-head">
+      <span>Собрано</span><b id="count">0 / 19</b><span class="pets" id="petsNow" title="Сколько раз погладил">🖐 0</span><span class="sp"></span>
+      <button class="link-btn" id="resetBtn" type="button" hidden aria-label="Собрать качества заново">заново</button>
+    </div>
+    <button class="quest" id="quest" type="button"></button>
+    <div class="chips" id="chips"></div>
+    <p class="chip-info" id="chipInfo" role="status">Нажми на кружок: «?» — подсказка, как получить, 🔒 — секретное качество.</p>
+    <div class="links">
+      <button class="link-btn install" id="installBtn" type="button" hidden>📲 На экран «Домой»</button>
+      <a class="link-btn install" id="tgLink" href="https://t.me/HamsterRustyBot?startapp" target="_blank" rel="noopener" hidden>✈️ Играть в Telegram</a>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div class="sheet-card">
     <div class="sheet-head">
@@ -415,6 +436,7 @@
       <button type="button" data-t="food" class="on" role="tab">Еда</button>
       <button type="button" data-t="med" role="tab">Аптека</button>
       <button type="button" data-t="bath" role="tab">Ванная</button>
+      <button type="button" data-t="wear" role="tab">Одежда</button>
     </div>
     <div class="ward-grid shop-grid" id="shopItems"></div>
   </div>
@@ -470,6 +492,15 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+/* 30.11.2026, решение Глеба: всем обнулили достижения — все начинают сначала с малыша.
+   Один раз на устройстве стираем прогресс; ник, код восстановления, номер устройства и звук остаются. */
+const RESET = 2;
+if ((+store.get('hamster.reset', 1) || 1) < RESET){
+  ['hamster.collected.v1', 'hamster.pets', 'hamster.streak', 'hamster.day', 'hamster.best', 'hamster.wear', 'hamster.ny', 'hamster.crownGiven',
+   'hamster.seen', 'hamster.giftDay', 'hamster.codeHint', 'hamster.boardHint', 'hamster.nyHello', 'hamster.life.v1']
+    .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
+  store.set('hamster.reset', RESET);
+}
 function el(tag, attrs, parent){
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -1322,11 +1353,13 @@ function renderChips(newKey){
     b.setAttribute('aria-label', has ? M.name : (secret ? 'Секретное качество. Подсказка: ' : 'Не открыто. Подсказка: ') + M.hint);
     b.dataset.k = k;
     b.addEventListener('click', () => {
-      toast(has ? `${M.e} ${M.name}: ${M.hint.toLowerCase()}` : `${secret ? 'Секрет 🤫' : 'Подсказка'}: ${M.hint.toLowerCase()}`, 2800);
+      $('#chipInfo').textContent = has ? `${M.e} ${M.name}: ${M.hint.toLowerCase()}` : `${secret ? 'Секрет 🤫' : 'Подсказка'}: ${M.hint.toLowerCase()}`;
     });
     chipsEl.appendChild(b);
   });
   countEl.textContent = `${mainCount()}/${MAIN} · 🤫${secretCount()}/${SECRETS}`;
+  const cm = $('#countMini'); if (cm) cm.textContent = `${mainCount()}/${MAIN}`;
+  if (newKey){ const cb = $('#collBtn'); if (cb){ cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } }
   resetBtn.hidden = collected.size === 0;
   applyWear();
 }
@@ -2426,11 +2459,11 @@ function checkQuests(){
 
 /* ---------- гардероб и фоны ---------- */
 const WEAR_ITEMS = [
-  { id:'cap',        slot:'head', e:'🧢', name:'Кепка',    need:{ q:5 } },
-  { id:'chain',      slot:'neck', e:'⛓️', name:'Цепь',     need:{ q:8 } },
-  { id:'headphones', slot:'head', e:'🎧', name:'Наушники', need:{ q:12 } },
-  { id:'shades',     slot:'face', e:'🕶️', name:'Очки',     need:{ q:15 } },
-  { id:'beanie',     slot:'head', e:'🧶', name:'Шапка',    need:{ streak:3 } },
+  { id:'cap',        slot:'head', e:'🧢', name:'Кепка',    need:{ buy:120 } },
+  { id:'beanie',     slot:'head', e:'🧶', name:'Шапка',    need:{ buy:150 } },
+  { id:'shades',     slot:'face', e:'🕶️', name:'Очки',     need:{ buy:180 } },
+  { id:'chain',      slot:'neck', e:'⛓️', name:'Цепь',     need:{ buy:220 } },
+  { id:'headphones', slot:'head', e:'🎧', name:'Наушники', need:{ buy:250 } },
   { id:'crown',      slot:'head', e:'👑', name:'Корона',   need:{ q:19 } },
   { id:'santa',      slot:'head', e:'🎅', name:'Шапка Санты', need:{ ny:'santa' } },
   { id:'antlers',    slot:'head', e:'🦌', name:'Рога оленя',  need:{ ny:'antlers' } },
@@ -2438,14 +2471,15 @@ const WEAR_ITEMS = [
 ];
 const BGS = [
   { id:'plain', e:'⬜', name:'Обычный' },
-  { id:'store', e:'🛍️', name:'Магазин' },
-  { id:'room',  e:'🛋️', name:'Комната' },
+  { id:'store', e:'🛍️', name:'Бутик', need:{ buy:300 } },
+  { id:'room',  e:'🛋️', name:'Уют', need:{ buy:200 } },
   { id:'night', e:'🌙', name:'Ночь', need:{ secret:'owl' } },
   { id:'newyear', e:'🎄', name:'Ёлка', need:{ ny:'tree' } }
 ];
-const needText = n => n.q ? `${n.q} качеств` : n.streak ? `серия ${n.streak} дня 🔥` : n.secret ? `секрет «${MOODS[n.secret].name}»` : n.ny ? 'подарок дня 🎁' : '';
+const needText = n => n.buy ? `${n.buy} 🌻 в магазине` : n.q ? `${n.q} качеств` : n.streak ? `серия ${n.streak} дня 🔥` : n.secret ? `секрет «${MOODS[n.secret].name}»` : n.ny ? 'подарок дня 🎁' : '';
 function itemOpen(it){
   const n = it.need; if (!n) return true;
+  if (n.buy) return (LF.own || []).includes(it.id);
   if (n.q) return mainCount() >= n.q;
   if (n.streak) return ST.best >= n.streak;
   if (n.secret) return collected.has(n.secret);
@@ -2464,13 +2498,13 @@ function applyWear(){
 }
 function wearToggle(id){
   const it = WEAR_ITEMS.find(x => x.id === id); if (!it) return;
-  if (!itemOpen(it)){ toast(`🔒 ${it.e} ${it.name}: нужно ${needText(it.need)}`, 2600); return; }
+  if (!itemOpen(it)){ if (it.need.buy){ wardEl.hidden = true; openShop('wear'); return; } toast(`🔒 ${it.e} ${it.name}: нужно ${needText(it.need)}`, 2600); return; }
   W[it.slot] = W[it.slot] === id ? null : id; store.set('hamster.wear', W);
   applyWear(); renderWard(); SFX.pat(); SP.bounce.v -= 120;
 }
 function setBg(id){
   const it = BGS.find(x => x.id === id); if (!it) return;
-  if (!itemOpen(it)){ toast(`🔒 ${it.e} ${it.name}: нужно ${needText(it.need)}`, 2600); return; }
+  if (!itemOpen(it)){ if (it.need.buy){ wardEl.hidden = true; openShop('wear'); return; } toast(`🔒 ${it.e} ${it.name}: нужно ${needText(it.need)}`, 2600); return; }
   W.bg = id; store.set('hamster.wear', W); applyWear(); renderWard();
 }
 function wcard(list, it, on, open, status, onClick){
@@ -2794,16 +2828,18 @@ const DOCTOR = 150, HOSP_OUT = 100, GAME_CAP = 150, QUEST_PAY = 50, QUAL_PAY = 1
 const LIFE = { off:0, skip:0, synced:false, fresh:false, busy:false, again:false, dirty:false, tickAt:-1e9, sayAt:0, coughAt:0, lastStage:null,
                birthLater:false, welcomeLater:false, birthShown:false, saveAt:0, hiddenAt:0, putT:0 };
 const lifeNow = () => Date.now() + LIFE.off + LIFE.skip;
-const veteran = () => collected.size > 0 || PST.total > 0 || !!ME.name || !!store.get('hamster.welcomed', false);
+const veteran = () => collected.size > 0 || PST.total > 0;
+const LIFE_EPOCH = 2;   /* 2 — после обнуления 30.11.2026: старые хомяки на сервере не подхватываются */
 function newLife(kind, o = {}){
   const now = lifeNow(), adult = kind === 'adult';
   return { v:1, ver:o.ver || 0, born:now, t:now, age:adult ? 21 * D_MS : 0, name:o.name || 'Хамстер', hard:!!o.hard, named:adult,
            n:{ food:80, energy:85, clean:90, fun:75, health:100 }, fat:0, coins:o.coins != null ? o.coins : (adult ? 300 : 100),
            inv:Object.assign({ meal:2, milk:2, soap:5, tea:1 }, o.inv || {}), sick:0, sleep:0, auto:false, poopAt:0, poops:0,
-           hosp:0, vac:0, dead:null, graves:o.graves || [], earn:{ d:'', g:0 }, gen:(o.gen || 0) + 1 };
+           hosp:0, vac:0, dead:null, graves:o.graves || [], earn:{ d:'', g:0 }, gen:(o.gen || 0) + 1, own:o.own || [], epoch:LIFE_EPOCH };
 }
 let LF = store.get(LKEY, null);
 if (!LF || LF.v !== 1 || !LF.n){ LF = newLife(veteran() ? 'adult' : 'baby'); LIFE.fresh = true; }
+if (!LF.own) LF.own = [];
 const ageDays = () => Math.floor((LF.age || 0) / D_MS);
 function stageOf(){ const d = ageDays(); let st = STAGES[0]; STAGES.forEach(x => { if (d >= x.from) st = x; }); return st; }
 const stIdx = k => STAGES.findIndex(x => x.k === k);
@@ -2988,13 +3024,11 @@ function renderTray(){
   tray.textContent = '';
   if (ROOM === 'kitchen'){
     const items = SHOP.filter(it => it.tab !== 'bath' && LF.inv[it.id] > 0);
-    if (!items.length){ const p = document.createElement('span'); p.className = 'tray-empty'; p.textContent = 'Холодильник пуст →'; tray.appendChild(p); }
+    if (!items.length){ const p = document.createElement('span'); p.className = 'tray-empty'; p.textContent = 'Холодильник пуст — купи еду в 🛒'; tray.appendChild(p); }
     items.forEach(it => trayBtn(it.e, LF.inv[it.id], it.name, b => useItem(it.id, b)));
-    trayBtn('🛒', null, 'Магазин', () => openShop('food'));
   } else if (ROOM === 'bath'){
     trayBtn('🚿', LF.inv.soap || 0, 'Помыть (мыло)', shower);
     trayBtn('🚽', null, 'Туалет', toilet, needToilet());
-    trayBtn('🛒', null, 'Магазин', () => openShop('bath'));
   }
 }
 
@@ -3154,7 +3188,7 @@ function shopCard(e, name, sub, price, have, locked, fn){
   const a = document.createElement('span'); a.className = 'we'; a.textContent = e;
   const nm = document.createElement('span'); nm.className = 'wn'; nm.textContent = name;
   const ws = document.createElement('span'); ws.className = 'ws'; ws.textContent = sub;
-  const pr = document.createElement('span'); pr.className = 'wp'; pr.textContent = price + ' 🌻';
+  const pr = document.createElement('span'); pr.className = 'wp'; pr.textContent = price === '✓' ? 'куплено' : price + ' 🌻';
   b.append(a, nm, ws, pr);
   if (have != null){ const hv = document.createElement('span'); hv.className = 'wh'; hv.textContent = 'есть: ' + have; b.appendChild(hv); }
   b.addEventListener('click', fn); shopItems.appendChild(b);
@@ -3163,6 +3197,14 @@ function renderShop(){
   shopCoins.textContent = LF.coins;
   $('#shopTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
   shopItems.textContent = '';
+  if (shopTab === 'wear'){
+    [...WEAR_ITEMS, ...BGS].filter(it => it.need && it.need.buy).forEach(it => {
+      const own = itemOpen(it), on = WEAR_ITEMS.includes(it) ? W[it.slot] === it.id : W.bg === it.id;
+      shopCard(it.e, it.name, own ? (on ? 'надето ✓' : 'твоё — нажми, чтобы надеть') : (WEAR_ITEMS.includes(it) ? 'одежда' : 'фон для комнаты'),
+               own ? '✓' : it.need.buy, null, false, () => buyWear(it));
+    });
+    return;
+  }
   SHOP.filter(it => it.tab === shopTab).forEach(it => {
     const locked = !!it.from && stIdx(stageOf().k) < stIdx(it.from);
     shopCard(it.e, it.name, locked ? `с возраста «${STAGES[stIdx(it.from)].name}»` : effText(it), it.price, LF.inv[it.id] || 0, locked, () => buy(it));
@@ -3176,13 +3218,35 @@ function buy(it){
   SFX.chime(); buzz('ok'); lifeChanged(); renderShop();
   toast(`${it.e} ${it.name} — ${ROOM === (it.tab === 'bath' ? 'bath' : 'kitchen') ? 'уже под рукой' : it.tab === 'bath' ? 'лежит в ванной' : 'лежит на кухне'}`, 1800);
 }
+function buyWear(it){
+  const isBg = !WEAR_ITEMS.includes(it);
+  if (!itemOpen(it)){
+    if (LF.coins < it.need.buy){ toast(`Не хватает семок: нужно ${it.need.buy} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
+    LF.coins -= it.need.buy; LF.own = (LF.own || []).concat(it.id);
+    store.set('hamster.seen', [...new Set([...(store.get('hamster.seen', []) || []), it.id])]);
+    SFX.fanfare(); buzz('ok'); toast(`${it.e} ${it.name} — твоё! ${isBg ? 'Фон в комнате' : 'Уже надел'} 😎`, 2400);
+    lifeChanged();
+  }
+  if (isBg){ if (W.bg !== it.id) setBg(it.id); else setBg('plain'); }
+  else wearToggle(it.id);
+  if (ROOM !== 'room' && isBg) setRoom('room');
+  renderShop();
+}
 function doctor(){
   if (!LF.sick && LF.n.health >= 90){ toast('Он здоров 💪 Врач не нужен', 2400); return; }
   if (LF.coins < DOCTOR){ toast(`Врач стоит ${DOCTOR} 🌻 — не хватает`, 2600); return; }
   LF.coins -= DOCTOR; LF.sick = 0; LF.n.health = Math.min(100, LF.n.health + 40);
   SFX.fanfare(); toast('Врач приехал и всё вылечил 🩺', 2800); shopEl.hidden = true; lifeChanged();
 }
-function openShop(t){ if (t) shopTab = t; renderShop(); shopEl.hidden = false; }
+function openShop(t){
+  if (t) shopTab = t;
+  shopEl.hidden = false;
+  const card = shopEl.querySelector('.sheet-card'), cur = shopTab;
+  card.style.minHeight = '';
+  let h = 0;
+  ['food', 'med', 'bath', 'wear'].forEach(k => { shopTab = k; renderShop(); h = Math.max(h, card.offsetHeight); });
+  shopTab = cur; renderShop(); card.style.minHeight = h + 'px';
+}
 $('#shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shopTab = b.dataset.t; renderShop(); });
 $('#shopClose').addEventListener('click', () => { shopEl.hidden = true; });
 shopEl.addEventListener('click', e => { if (e.target === shopEl) shopEl.hidden = true; });
@@ -3240,7 +3304,7 @@ birthForm.addEventListener('submit', e => {
   if (badName(v)){ birthMsg.textContent = 'Такое имя не подойдёт, придумай другое 🙂'; return; }
   birthName.blur();
   if (LF.dead){
-    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver });
+    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own });
     LIFE.lastStage = 'baby'; ovKey = null; trayKey = '';
   }
   LF.name = v.slice(0, 16); LF.hard = birthHard.checked; LF.named = true; LF.born = LF.t = lifeNow();
@@ -3257,10 +3321,11 @@ function adopt(state, ver){
   LF = Object.assign(newLife('adult'), state);
   LF.n = Object.assign({ food:80, energy:80, clean:80, fun:80, health:100 }, state.n || {});
   LF.inv = Object.assign({}, state.inv || {});
+  LF.own = Array.isArray(state.own) ? state.own.slice() : [];
   LF.ver = ver; LIFE.fresh = false; AGE.snap = true; LIFE.lastStage = stageOf().k; trayKey = ''; ovKey = null;
   store.set(LKEY, LF);
   if (LF.named && !birthEl.hidden){ birthEl.hidden = true; LIFE.birthShown = false; }
-  lifeTick();
+  applyWear(); lifeTick();
 }
 function lifePut(keep){
   if (!dbOn() || !LIFE.synced) return Promise.resolve(null);
@@ -3274,7 +3339,10 @@ function lifePut(keep){
       if (typeof r.coins === 'number' && r.coins < sentCoins) LF.coins = Math.max(0, LF.coins - (sentCoins - r.coins));
       if (typeof r.age === 'number' && r.age < sentAge) LF.age = Math.max(0, LF.age - (sentAge - r.age));
       store.set(LKEY, LF); renderLife();
-    } else if (r.status === 'conflict' && r.state) adopt(r.state, r.ver);
+    } else if (r.status === 'conflict' && r.state){
+      if (r.state.epoch === LIFE_EPOCH) adopt(r.state, r.ver);
+      else { LF.ver = r.ver; LIFE.dirty = true; setTimeout(lifePut, 1500); }
+    }
     else LIFE.dirty = true;
   }).catch(() => { LIFE.dirty = true; })
     .finally(() => { LIFE.busy = false; if (LIFE.again){ LIFE.again = false; setTimeout(lifePut, 1500); } });
@@ -3288,12 +3356,14 @@ function lifeLoad(){
     if (r.status === 'no_player'){ setTimeout(lifeLoad, 5000); return; }
     if (r.status !== 'ok' && r.status !== 'none') return;
     LIFE.synced = true;
-    if (r.status === 'ok' && r.state && r.state.n){
+    if (r.status === 'ok' && r.state && r.state.n && r.state.epoch === LIFE_EPOCH){
       const keepLocal = !LIFE.fresh && (LF.ver || 0) === r.ver && (LF.t || 0) >= (r.state.t || 0);
       if (keepLocal) lifePut(); else adopt(r.state, r.ver);
     } else {
+      if (r.status === 'ok') LF.ver = r.ver;   /* на сервере хомяк до обнуления — перезаписываем */
       if (LIFE.fresh && !LF.named && veteran()){ LF = newLife('adult', { inv:LF.inv }); AGE.snap = true; LIFE.lastStage = 'adult'; }
-      LF.ver = 0; lifePut();
+      if (r.status !== 'ok') LF.ver = 0;
+      lifePut();
     }
     LIFE.fresh = false;
     maybeBirth();
@@ -3313,6 +3383,17 @@ document.addEventListener('visibilitychange', () => {
   for (let y = -400; y < 440; y += 44) b += `M-600 ${y} H1000 `;
   el('path', { d:b }, G('bTiles'));
 })();
+
+/* ---------- окно «Качества» ---------- */
+const collSheet = $('#collSheet');
+function openColl(){ renderQuest(); collSheet.hidden = false; }
+$('#collBtn').addEventListener('click', () => { audioInit(); buzz('sel'); openColl(); });
+$('#collClose').addEventListener('click', () => { collSheet.hidden = true; });
+collSheet.addEventListener('click', e => { if (e.target === collSheet) collSheet.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') collSheet.hidden = true; });
+/* iPhone: не увеличивать щипком и двойным тапом */
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive:false }));
+document.addEventListener('dblclick', e => e.preventDefault(), { passive:false });
 
 /* ---------- старт ---------- */
 faceTargets('neutral');
@@ -3346,7 +3427,7 @@ window.hamster = {
   life:{
     state:() => ({ stage:stageOf().k, age:ageDays(), n:Object.assign({}, LF.n), coins:LF.coins, inv:Object.assign({}, LF.inv), sick:LF.sick, sleep:!!LF.sleep,
                    poopAt:LF.poopAt, poops:LF.poops, hosp:LF.hosp, vac:LF.vac, dead:!!LF.dead, fat:+LF.fat.toFixed(1), scale:+AGE.cur.toFixed(3), room:ROOM,
-                   named:!!LF.named, hard:!!LF.hard, name:LF.name, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
+                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
     skip(ms){ LIFE.skip += ms; lifeTick(); },
     set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
     grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
