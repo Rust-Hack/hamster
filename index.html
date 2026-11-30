@@ -173,6 +173,26 @@
   .quest .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .quest .st{flex:none;font-weight:800}
   .quest.done{box-shadow:inset 0 0 0 2px #2E9E5E}
+  .wk{margin:0 0 8px;padding:0 2px}
+  .wk-dots{display:flex;gap:6px;justify-content:space-between}
+  .wk-d{flex:1;min-width:0;max-width:44px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;color:var(--muted)}
+  .wk-d.chest{font-size:17px}
+  .wk-d.on{background:#2E9E5E;border-color:#2E9E5E;color:#fff}
+  .wk-d.on.chest{background:#FFD66B;border-color:#2B1D14}
+  .wk-d.today{box-shadow:0 0 0 3px var(--accent);border-color:#2B1D14;color:var(--ink)}   /* не .now: так называется строка настроения в шапке, её стиль сплющивал кружок */
+  .wk-d.today.on{color:#fff}
+  .wk-cap{margin-top:5px;font-size:13px;text-align:center;color:var(--ink);font-weight:700}
+  .chest-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,12,6,.28)}
+  .chest-ov[hidden]{display:none}
+  .ch-card{background:var(--card);color:var(--ink);border:2px solid #2B1D14;border-radius:22px;padding:18px 28px;text-align:center;min-width:200px}
+  .ch-box{font-size:84px;line-height:1.1}
+  .ch-t{font-weight:900;font-size:20px}
+  .ch-p{font-weight:900;font-size:26px;min-height:32px;color:#2E7D4F}
+  .chest-ov.shake .ch-box{animation:chShake .45s ease-in-out infinite}
+  .chest-ov.open .ch-box{animation:chPop .6s ease-out}
+  @keyframes chShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.05)}75%{transform:rotate(12deg) scale(1.05)}}
+  @keyframes chPop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){ .chest-ov.shake .ch-box,.chest-ov.open .ch-box{animation:none} }
   .tabs{display:flex;gap:6px;margin:0 0 10px}
   .tabs button{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;padding:0 4px;touch-action:manipulation}
   .tabs button.on{background:var(--accent);color:#2B1D14;border-color:transparent}
@@ -587,6 +607,7 @@
       <button class="link-btn" id="resetBtn" type="button" hidden aria-label="Собрать качества заново">заново</button>
     </div>
     <button class="quest" id="quest" type="button"></button>
+    <div class="wk" id="weekRow" role="img"></div>
     <div class="chips" id="chips"></div>
     <p class="chip-info" id="chipInfo" role="status">Нажми на кружок: «?» — подсказка, как получить, 🔒 — секретное качество.</p>
     <div class="links">
@@ -717,6 +738,8 @@
     <p class="restore-msg" id="birthMsg" role="status"></p>
   </div>
 </div>
+
+<div class="chest-ov" id="chestOv" hidden role="status" aria-live="polite"><div class="ch-card"><div class="ch-box" aria-hidden="true"></div><div class="ch-t"></div><div class="ch-p"></div></div></div>
 
 <div id="tour" hidden role="dialog" aria-label="Обучалка">
   <div id="tourHole"></div>
@@ -2271,21 +2294,45 @@ let handHideTimer = 0, stageRect = null;
 function firstTouch(hideHint){
   if (!S.started){
     S.started = true; S.nextGum = clock() + rnd(16000, 24000);
-    if (store.get('hamster.questHello', '') !== todayKey()){
+    const qHello = store.get('hamster.questHello', '') !== todayKey();
+    if (qHello){
       store.set('hamster.questHello', todayKey());
       const qs = questsFor(DAY.date);
       setTimeout(() => toast('🎯 Задание дня: ' + qs.map(q => q.t.charAt(0).toLowerCase() + q.t.slice(1)).join(' и ') + '. Подробнее — 🏅 вверху', 4600), 2600);
     }
-    if (isNY() && store.get('hamster.nyHello', '') !== todayKey()){
+    if (brokenStreak() && store.get('hamster.brokenSeen', '') !== ST.last){
+      store.set('hamster.brokenSeen', ST.last);
+      setTimeout(() => toast('Серия начнётся заново. Заходи завтра — до сундука 3 дня 🎁', 4600), qHello ? 7600 : 2600);
+    }
+    const canHello = LF.named && !LF.sleep && !lifeAway();
+    if (canHello && LIFE.awayMs > MISS_MS && !LIFE.missed) missPlan();   /* «Я скучал!» главнее новогоднего приветствия */
+    else if (isNY() && store.get('hamster.nyHello', '') !== todayKey()){
       store.set('hamster.nyHello', todayKey());
       const n = daysToNY();
       setTimeout(() => say(n > 0 && n < 60 ? `С наступающим! 🎄 До Нового года ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'С Новым годом! 🎄'), 700);
-    } else if (LF.named && !LF.sleep && !lifeAway()){
+    } else if (canHello){
       const h = new Date().getHours();
       quip(LIFE.awayMs > 8 * H_MS ? 'back_long' : h >= 5 && h < 11 ? 'hello_morning' : h < 18 && h >= 11 ? 'hello_day' : h >= 18 && h < 23 ? 'hello_evening' : 'hello_night', 700);
     }
   }
   if (hideHint) hintEl.classList.add('off');
+}
+/* «Я скучал!»: больше 12 часов — хомяк подбегает, сердечки; больше 3 дней — другой набор. Раз за заход; пока идёт обучалка — после неё */
+const MISS_MS = 12 * 3600e3, MISS_LONG_MS = 3 * 864e5;
+function missPlan(){
+  if (LIFE.missed) return;
+  if (TOURS.on || (!TEST && !tourSeen())){ LIFE.missWait = true; return; }
+  missRun();
+}
+function missRun(){
+  if (LIFE.missed) return;
+  LIFE.missed = true; LIFE.missWait = false;
+  const long = LIFE.awayMs > MISS_LONG_MS;
+  LIFE.missKind = long ? 'miss_long' : 'miss';
+  const hop = (d, f) => setTimeout(() => { SP.bounce.v -= f; SFX.squeak(1.3, 2); }, d);
+  hop(150, 220); hop(520, 180); hop(880, 150);
+  for (let i = 0; i < 9; i++) setTimeout(() => spawn('heart', rnd(110, 290), rnd(150, 300), { vy:rnd(-90, -50), vx:rnd(-30, 30), life:1.6, s:rnd(.8, 1.3), rot:rnd(-15, 15) }), 250 + i * 110);
+  setTimeout(() => quip(LIFE.missKind), 600);
 }
 function trackCircle(p){
   if (S.carry) return;
@@ -2949,6 +2996,61 @@ function questProgress(q){
   const have = type === 'p' ? DAY.pets : type === 's' ? DAY.seeds : DAY.catchBest;
   return [Math.min(have, q.n), q.n];
 }
+/* ---------- подарки за серию дней (01.12.2026, решение Глеба «Чтобы возвращались») ---------- */
+const CHEST = { small:{ pay:100, e:'🎁', name:'Сундучок' }, big:{ pay:200, e:'🧰', name:'Большой сундук' } };
+const chestKindOf = n => n > 0 && n % 7 === 0 ? 'big' : n > 0 && n % 7 === 3 ? 'small' : '';
+function chestGive(n, t){
+  const k = chestKindOf(n);
+  if (!k || LF.chest === t) return '';
+  LF.chest = t; LF.coins += CHEST[k].pay; return k;
+}
+const brokenStreak = () => ST.n > 0 && !!ST.last && ST.last !== todayKey() && ST.last !== yesterdayKey();
+/* кружки недели: какой сегодня день серии (1–7), сколько закрашено, подпись */
+function streakWeek(){
+  const sn = streakNow(), done = !!DAY.done && ST.last === todayKey();
+  const day = done ? ((ST.n - 1) % 7) + 1 : (sn % 7) + 1;
+  const filled = done ? day : day - 1;
+  const next = day < 3 ? 3 - day : day < 7 ? 7 - day : 3;
+  let cap;
+  if (done) cap = chestKindOf(ST.n) && LF.chest === todayKey() ? CHEST[chestKindOf(ST.n)].name + ' открыт ✅' : `До сундука — ${next} ${plural(next, 'день', 'дня', 'дней')}`;
+  else if (day === 3 || day === 7) cap = 'Сундук сегодня!';
+  else cap = `До сундука — ${next} ${plural(next, 'день', 'дня', 'дней')}`;
+  return { day, filled, done, cap };
+}
+const weekEl = $('#weekRow');
+function renderWeek(){
+  const w = streakWeek();
+  weekEl.innerHTML = '';
+  const row = document.createElement('div'); row.className = 'wk-dots';
+  for (let i = 1; i <= 7; i++){
+    const b = document.createElement('span'); b.className = 'wk-d' + (i <= w.filled ? ' on' : '') + (i === w.day ? ' today' : '') + (i === 3 || i === 7 ? ' chest' : '');
+    b.textContent = i === 3 ? '🎁' : i === 7 ? '🧰' : i <= w.filled ? '✓' : String(i);
+    row.append(b);
+  }
+  const c = document.createElement('div'); c.className = 'wk-cap'; c.textContent = w.cap;
+  weekEl.append(row, c);
+  weekEl.setAttribute('aria-label', `Серия: день ${w.day} из 7. ${w.cap}`);
+}
+/* открытие сундука: тряска, крышка, семки вылетают, конфетти */
+const chestEl = $('#chestOv');
+function chestOpen(k){
+  const C = CHEST[k]; if (!C) return;
+  chestEl.hidden = false; chestEl.className = 'chest-ov';
+  chestEl.querySelector('.ch-box').textContent = C.e;
+  chestEl.querySelector('.ch-t').textContent = C.name + '!';
+  chestEl.querySelector('.ch-p').textContent = '';
+  void chestEl.offsetWidth; chestEl.classList.add('shake'); SFX.chime();
+  clearTimeout(chestEl._t1); clearTimeout(chestEl._t2);
+  chestEl._t1 = setTimeout(() => {
+    chestEl.classList.remove('shake'); chestEl.classList.add('open');
+    chestEl.querySelector('.ch-box').textContent = k === 'big' ? '✨' : '🌻';
+    chestEl.querySelector('.ch-p').textContent = `+${C.pay} 🌻`;
+    SFX.fanfare(); confetti(); buzz('ok'); SP.bounce.v -= 200;
+  }, 900);
+  chestEl._t2 = setTimeout(chestClose, 4200);
+}
+function chestClose(){ chestEl.hidden = true; chestEl.className = 'chest-ov'; }
+chestEl.addEventListener('click', chestClose);
 const questEl = $('#quest');
 function renderQuest(){
   const qs = questsFor(DAY.date), sn = streakNow();
@@ -2958,6 +3060,7 @@ function renderQuest(){
   const b = document.createElement('span'); b.className = 'st'; b.textContent = `🔥 ${sn}`;
   questEl.append(a, b);
   questEl.classList.toggle('done', !!DAY.done);
+  renderWeek();
   questEl.setAttribute('aria-label', 'Задание дня: ' + qs.map(q => q.t).join(', ') + (DAY.done ? '. Выполнено' : '') + `. Серия дней: ${sn}`);
 }
 questEl.addEventListener('click', () => {
@@ -2981,7 +3084,10 @@ function checkQuests(){
       const t = todayKey();
       if (ST.last !== t){ ST.n = ST.last === yesterdayKey() ? ST.n + 1 : 1; ST.last = t; ST.best = Math.max(ST.best, ST.n); store.set('hamster.streak', ST); }
       const wk = ST.n > 0 && ST.n % 7 === 0 && ST.last === t;
-      LF.coins += QUEST_PAY; LF.xam = (LF.xam || 0) + XAM_DAY + (wk ? XAM_STREAK : 0); lifeChanged();
+      LF.coins += QUEST_PAY; LF.xam = (LF.xam || 0) + XAM_DAY + (wk ? XAM_STREAK : 0);
+      const chest = chestGive(ST.n, t);   /* «Сундучок» на 3-й день серии, «Большой сундук» на 7-й; один раз за день серии (LF.chest уходит в базу) */
+      lifeChanged();
+      if (chest) setTimeout(() => chestOpen(chest), 2400);
       setTimeout(() => { toast(`🎯 Задание дня выполнено! +${QUEST_PAY} 🌻 · +${XAM_DAY} 🪙 XAM · серия ${ST.n} 🔥` + (wk ? ` · за ${ST.n} дней подряд ещё +${XAM_STREAK} 🪙 XAM` : ''), wk ? 4600 : 3600); SFX.fanfare(); confetti(); }, 900);
       saveProgress(); checkNewItems(true);
     }
@@ -3364,6 +3470,8 @@ const QUIPS = {
   hello_night:   ['Опять до трёх ночи в телефоне?', 'Опять до трёх ночи в телефоне?', 'Ты чего не спишь? Мамке скажу', 'Ночь. Хомяк. Ты. Подозрительно'],
   back_long:     ['Где ты был?! Я думал, ты меня продал', 'Где ты был?! Я думал, ты меня продал', 'Я уже записку писал: «Не ищите»', 'Ещё бы день — и ушёл бы к соседям',
                   'О, живой! А я уже в розыск подал', 'Пока тебя не было, я научился грустить', 'Я тут с голоду пух, а ты гуляешь'],
+  miss:          ['О, явился! Я уже думал, ты меня на кота променял', 'Я скучал! Ну… немножко. Ну ладно, сильно', 'Ты вернулся! Я даже ковёр пропылесосил. Почти', 'Смотри-ка, кто пришёл! Обнимаю. Только пуховик не мни', 'Наконец-то! А то мне даже поговорить не с кем, кроме холодильника', 'Я скучал! Держи сердечко ❤️', 'Заходи-заходи! Я как раз о тебе думал. Или о пицце. Но больше о тебе'],
+  miss_long:     ['Ты где был?! Я тут один семечки считал', 'Ты где был?! Я тут один семечки считал', 'Я уже научился разговаривать с носком. Он неплохой собеседник', 'Три дня без тебя — как три дня без пиццы. Я выжил, но грустил', 'Пропажа нашлась! Я тебя сразу простил, только не пропадай', 'Я всем рассказывал, что ты на секретном задании', 'Ты вернулся! Я ждал, носок свидетель', 'Давно не виделись! Расскажешь, где был? Я весь внимание'],
   eat_meal:      ['Как у мамы! 😋', 'Первое, второе и компот', 'Вот это я понимаю — обед', 'Ммм, бульбочка 🥔'],
   eat_treat:     ['Ещё кусок — и пуховик не застегнётся', 'Пицца — это любовь 🍕', 'Диета с понедельника. С какого — не скажу', 'Люблю не могу — сандали куплю 🍕'],
   eat_milk:      ['Усы в молоке, но я счастлив', 'Молочко — сила!', 'Мууу… ой, это не я'],
@@ -3505,7 +3613,7 @@ function newLife(kind, o = {}){
   return { v:1, ver:o.ver || 0, born:now, t:now, age:adult ? 21 * D_MS : 0, name:o.name || 'Хамстер', hard:!!o.hard, named:adult,
            n:{ food:80, energy:85, clean:90, fun:75, health:100 }, fat:0, coins:o.coins != null ? o.coins : (adult ? 300 : 100),
            inv:Object.assign({ meal:2, milk:2, soap:5, tea:1 }, o.inv || {}), sick:0, sleep:0, auto:false, poopAt:0, poops:0,
-           hosp:0, vac:0, dead:null, graves:o.graves || [], earn:{ d:'', g:0 }, gen:(o.gen || 0) + 1, own:o.own || [], xam:o.xam || 0, x19:o.x19 ? 1 : 0, xcar:o.xcar ? 1 : 0, nanny:0, epoch:LIFE_EPOCH,
+           hosp:0, vac:0, dead:null, graves:o.graves || [], earn:{ d:'', g:0 }, gen:(o.gen || 0) + 1, own:o.own || [], xam:o.xam || 0, x19:o.x19 ? 1 : 0, xcar:o.xcar ? 1 : 0, chest:o.chest || '', nanny:0, epoch:LIFE_EPOCH,
            dc:1, dacha:o.dacha || '', carM:o.carM || '', car:o.carM ? (o.car ? Object.assign({}, o.car) : newCarFor(o.carM)) : null, gf:null, hl:{ d:'', n:0, cur:-1, ban:'' } };
 }
 let LF = store.get(LKEY, null);
@@ -5280,7 +5388,7 @@ function hatchFrame(now){
   }
 }
 function rebirth(){
-  LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, hard:LF.hard, car:LF.car, dacha:LF.dacha, carM:LF.carM, xam:LF.xam, x19:LF.x19, xcar:LF.xcar });
+  LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, hard:LF.hard, car:LF.car, dacha:LF.dacha, carM:LF.carM, xam:LF.xam, x19:LF.x19, xcar:LF.xcar, chest:LF.chest });
   LIFE.lastStage = 'baby'; ovKey = null; trayKey = ''; AGE.snap = true;
   lifeChanged(); applyWear();
   startHatch(openBirth);
@@ -5314,7 +5422,7 @@ birthForm.addEventListener('submit', e => {
   if (badName(v)){ birthMsg.textContent = 'Такое имя не подойдёт, придумай другое 🙂'; return; }
   birthName.blur();
   if (LF.dead){
-    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, car:LF.car, dacha:LF.dacha, carM:LF.carM, xam:LF.xam, x19:LF.x19, xcar:LF.xcar });
+    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver, own:LF.own, car:LF.car, dacha:LF.dacha, carM:LF.carM, xam:LF.xam, x19:LF.x19, xcar:LF.xcar, chest:LF.chest });
     LIFE.lastStage = 'baby'; ovKey = null; trayKey = '';
   }
   birthEl.hidden = true;
@@ -5486,6 +5594,7 @@ function tourEnd(){
   TOURS.on = false; TOURS.i = -1; tourEl.hidden = true; tourEl.classList.remove('pass');
   store.set(TOUR_KEY, true);
   if (!onTrip()) setRoom('room', true);
+  if (LIFE.missWait) setTimeout(missRun, 900);
 }
 $('#tourNext').addEventListener('click', () => { audioInit(); buzz('sel'); if (TOURS.i >= TOURS.list.length - 1) tourEnd(); else tourGo(TOURS.i + 1); });
 $('#tourSkip').addEventListener('click', () => { buzz('sel'); tourEnd(); });
@@ -5523,8 +5632,11 @@ window.hamster = {
   life:{
     state:() => ({ stage:stageOf().k, age:ageDays(), n:Object.assign({}, LF.n), coins:LF.coins, xam:LF.xam || 0, nanny:LF.nanny || 0, x19:LF.x19 || 0, xcar:LF.xcar || 0, inv:Object.assign({}, LF.inv), sick:LF.sick, sleep:!!LF.sleep,
                    poopAt:LF.poopAt, poops:LF.poops, hosp:LF.hosp, vac:LF.vac, dead:!!LF.dead, fat:+LF.fat.toFixed(1), scale:+AGE.cur.toFixed(3), room:ROOM,
-                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), hatching:!!S.hatch, trip:LF.trip ? LF.trip.id : null, sub:LF.trip ? LF.trip.sub || '' : '', car:Object.assign({}, LF.car), dacha:LF.dacha || '', carM:LF.carM || '', dc:LF.dc || 0, riding:!!S.ride, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
+                   named:!!LF.named, hard:!!LF.hard, chest:LF.chest || '', name:LF.name, own:(LF.own || []).slice(), hatching:!!S.hatch, trip:LF.trip ? LF.trip.id : null, sub:LF.trip ? LF.trip.sub || '' : '', car:Object.assign({}, LF.car), dacha:LF.dacha || '', carM:LF.carM || '', dc:LF.dc || 0, riding:!!S.ride, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
     skip(ms){ LIFE.skip += ms; lifeTick(); },
+    away(ms){ LIFE.awayMs = ms; LIFE.missed = false; LIFE.missWait = false; LIFE.missKind = ''; S.started = false; },
+    miss:() => ({ done:!!LIFE.missed, wait:!!LIFE.missWait, kind:LIFE.missKind || '' }),
+    chest:{ week:() => streakWeek(), give:(n, t) => chestGive(n, t), open:k => chestOpen(k), kind:n => chestKindOf(n), broken:() => brokenStreak(), render:() => renderWeek(), close:() => chestClose() },
     set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
     grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
     room:(r, q) => setRoom(r, q), adopt:(st, v) => adopt(st, v), now:() => lifeNow(), ageT:t => { LF.t = t; }
