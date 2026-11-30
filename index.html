@@ -172,14 +172,88 @@
   .wcard.on{box-shadow:inset 0 0 0 2px var(--accent)}
   .wcard.locked{opacity:.55}
   @media (prefers-reduced-motion: reduce){ #hint{animation:none} .chip.new{animation:none} .disco{animation:none} }
+
+  /* ---------- Живой Хамстер: шкалы, комнаты, магазин ---------- */
+  .life{display:flex;align-items:stretch;gap:8px}
+  .needs{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:16px;padding:6px 8px;cursor:pointer;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .need{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .need i{font-style:normal;font-size:16px;line-height:1}
+  .need b{display:block;width:100%;height:6px;border-radius:3px;background:var(--chip-locked);overflow:hidden}
+  .need u{display:block;height:100%;width:50%;background:#2E9E5E;border-radius:3px;transition:width .5s}
+  .need.mid u{background:#E8B931}
+  .need.low u{background:#E2452F}
+  .need.low i{animation:needPulse 1s ease-in-out infinite}
+  @keyframes needPulse{50%{transform:scale(1.28)}}
+  .coins{flex:none;min-width:72px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:16px;
+    padding:0 10px;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .rooms button{position:relative;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0;min-width:0}
+  .rooms button .re{font-size:19px;line-height:1}
+  .rooms button.on{background:var(--accent);color:#2B1D14;border-color:transparent}
+  .rooms button.alert::after{content:'!';position:absolute;top:-6px;right:-3px;width:19px;height:19px;border-radius:50%;background:#E2452F;color:#fff;font-size:12px;font-weight:900;
+    display:grid;place-items:center;animation:needPulse 1s ease-in-out infinite}
+  #lampBtn{bottom:132px}
+  #tray{position:absolute;left:12px;right:80px;bottom:12px;display:flex;align-items:flex-end;gap:10px;overflow-x:auto;z-index:3;padding:8px 6px 4px 2px;scrollbar-width:none;touch-action:pan-x}
+  #tray::-webkit-scrollbar{display:none}
+  .tbtn{flex:none;position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #2B1D14;background:#FFF3DC;font-size:26px;line-height:1;display:grid;place-items:center;
+    cursor:pointer;box-shadow:0 3px 0 #2B1D14;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
+  .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2B1D14}
+  .tbtn i{position:absolute;right:-7px;top:-8px;min-width:21px;height:21px;border-radius:11px;background:#2B1D14;color:#FFF7EE;font-style:normal;font-size:12px;font-weight:800;
+    display:grid;place-items:center;padding:0 5px}
+  .tbtn.glow{background:#FFE08A;animation:wiggle 1.4s ease-in-out infinite}
+  .tray-empty{flex:none;align-self:center;background:rgba(255,253,249,.94);color:#2B1D14;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+  .stage[data-room="kitchen"] #wardBtn,.stage[data-room="kitchen"] #gameBtn,.stage[data-room="kitchen"] #lampBtn,
+  .stage[data-room="bath"] #wardBtn,.stage[data-room="bath"] #gameBtn,.stage[data-room="bath"] #lampBtn,.stage[data-room="room"] #tray{display:none}
+  .stage.gaming #tray{display:none}
+  .stage.away #ageG,.stage.away .stage-btn,.stage.away #seedBtn,.stage.away #tray,.stage.away #hint,.stage.away #bubble{display:none}
+  #shade{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 40%,rgba(18,24,58,.5),rgba(8,10,30,.8));opacity:0;transition:opacity .8s;pointer-events:none;z-index:2}
+  .stage.dark #shade{opacity:1}
+  #lifeOv{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:radial-gradient(120% 85% at 50% 38%,var(--stage1),var(--stage2))}
+  .lo-card{text-align:center;max-width:86%;color:var(--ink)}
+  .lo-card .lo-e{font-size:84px;line-height:1.1}
+  .lo-card h3{margin:8px 0 6px;font-size:21px}
+  .lo-card p{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.4}
+  .lo-card .big-btn{width:auto;min-width:220px;padding:0 18px;margin:0 auto}
+  #door{position:absolute;left:14%;right:14%;top:5%;bottom:3%;z-index:5;border-radius:16px 16px 4px 4px;border:4px solid #2B1D14;
+    background:repeating-linear-gradient(90deg,#B07A45 0 22px,#9F6B39 22px 25px);display:grid;place-items:center;transform-origin:left center;animation:doorIn .35s ease-out}
+  #door .sign{background:#FFF7EE;border:3px solid #2B1D14;border-radius:10px;padding:7px 14px;font-weight:900;font-size:17px;color:#2B1D14;text-align:center;line-height:1.35}
+  #door .knob{position:absolute;right:14px;top:52%;width:16px;height:16px;border-radius:50%;background:#F7C948;border:3px solid #2B1D14}
+  @keyframes doorIn{from{transform:perspective(700px) rotateY(-80deg)}to{transform:none}}
+  .shop-grid .wcard{padding:10px 4px 9px}
+  .wcard .wp{margin-top:3px;font-weight:800;font-size:13.5px}
+  .wcard .wh{font-size:11px;color:var(--muted)}
+  .lrows{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+  .lrow{display:grid;grid-template-columns:118px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14.5px}
+  .lrow b{display:block;height:9px;border-radius:5px;background:var(--chip-locked);overflow:hidden}
+  .lrow u{display:block;height:100%;background:#2E9E5E;border-radius:5px}
+  .lrow.mid u{background:#E8B931} .lrow.low u{background:#E2452F}
+  .lrow em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+  .lrow.txt{grid-template-columns:118px minmax(0,1fr)}
+  .lrow.txt span+span{color:var(--muted)}
+  .birth-e{font-size:64px;line-height:1.1;margin:0 0 4px}
+  .hard-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:0 2px 14px;line-height:1.38;cursor:pointer}
+  .hard-row input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#E58A3A}
+  .hard-row b{color:var(--ink)}
+  .graves{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+  #ham .ab,#ham .as,#ham .at,#ham .bfoot{display:none}
+  #ham.st-baby .ab,#ham.st-school .as,#ham.st-teen .at,#ham.st-baby .bfoot{display:inline}
+  #ham:not(.st-adult) .pf,#ham:not(.st-adult) .scarf{display:none}
+  #ham.st-baby .col,#ham.st-school .col,#ham.st-baby #legs,#ham.st-baby .shoe{display:none}
+  #ham.st-baby .jk{fill:#A9D8F0} #ham.st-baby .jk2{fill:#8CC6E4} #ham.st-baby .sl{stroke:#A9D8F0}
+  #ham.st-school .jk{fill:#2E5D9F} #ham.st-school .jk2{fill:#234B82} #ham.st-school .sl{stroke:#2E5D9F}
+  #ham.st-teen .jk{fill:#7B828C} #ham.st-teen .jk2{fill:#5F656D} #ham.st-teen .sl{stroke:#7B828C} #ham.st-teen .col path{fill:#6A7079}
+  #ham.st-baby #browL,#ham.st-baby #browR{stroke-width:5}
+  @media (prefers-reduced-motion: reduce){ .need.low i,.rooms button.alert::after,.tbtn.glow,#door{animation:none} }
 </style>
 </head>
 <body>
 <main class="app">
   <header>
     <div style="min-width:0">
-      <h1>Хамстер</h1>
-      <div class="now">Сейчас: <b id="nowMood">😏 Спокойный</b></div>
+      <h1 id="hamName">Хамстер</h1>
+      <div class="now"><span id="ageNow">🧥 Взрослый</span> · <b id="nowMood">😏 Спокойный</b></div>
     </div>
     <div class="btns">
       <button class="icon-btn" id="boardBtn" type="button" aria-label="Таблица участников" hidden>
@@ -192,9 +266,20 @@
     </div>
   </header>
 
-  <section class="stage" id="stage" aria-label="Хамстер. Гладь мышкой или пальцем">
+  <section class="life" aria-label="Как он себя чувствует">
+    <button class="needs" id="needsBtn" type="button" aria-label="Шкалы: сытость, энергия, чистота, настроение, здоровье. Подробнее">
+      <span class="need" data-k="food" title="Сытость"><i>🍔</i><b><u></u></b></span>
+      <span class="need" data-k="energy" title="Энергия"><i>⚡</i><b><u></u></b></span>
+      <span class="need" data-k="clean" title="Чистота"><i>🫧</i><b><u></u></b></span>
+      <span class="need" data-k="fun" title="Настроение"><i>😊</i><b><u></u></b></span>
+      <span class="need" data-k="health" title="Здоровье"><i>❤️</i><b><u></u></b></span>
+    </button>
+    <button class="coins" id="coinsBtn" type="button" aria-label="Семки — деньги. Открыть магазин">🌻 <b id="coinsN">0</b></button>
+  </section>
+
+  <section class="stage" id="stage" data-room="room" aria-label="Хамстер. Гладь мышкой или пальцем">
     <div class="disco" aria-hidden="true"></div>
-    <svg id="ham" viewBox="0 -60 400 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+    <svg id="ham" class="st-adult" viewBox="0 -60 400 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
     <svg id="hand" viewBox="0 0 100 124" aria-hidden="true">
       <g fill="#F7D0B4" stroke="#2B1D14" stroke-width="3.5" stroke-linejoin="round">
         <rect x="25" y="16" width="14" height="54" rx="7"/>
@@ -206,11 +291,16 @@
       </g>
       <path d="M40 60 C44 64 52 64 56 60 M56 62 C60 66 66 66 70 62" stroke="#D9A98A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     </svg>
+    <div id="shade" aria-hidden="true"></div>
     <div id="bubble" role="status" aria-live="polite"></div>
     <div id="hint">Погладь Хамстера</div>
     <div id="toast" role="status" aria-live="polite"></div>
     <button id="wardBtn" class="stage-btn" type="button" aria-label="Гардероб">👕</button>
     <button id="gameBtn" class="stage-btn" type="button" aria-label="Мини-игра «Лови семечки»">🎮</button>
+    <button id="lampBtn" class="stage-btn" type="button" aria-label="Уложить спать">💡</button>
+    <div id="tray" aria-label="Что есть под рукой"></div>
+    <div id="door" hidden aria-hidden="true"><div class="sign">🚽 Занято<br>📰</div><div class="knob"></div></div>
+    <div id="lifeOv" hidden></div>
     <div id="gameHud" hidden><span>🌻 <b id="gScore">0</b></span><span>⏱ <b id="gTime">20</b></span></div>
     <div id="gameBig" hidden></div>
     <button id="giftBtn" class="stage-btn" type="button" aria-label="Подарок дня" hidden>🎁</button>
@@ -222,6 +312,13 @@
       </g></svg>
     </button>
   </section>
+
+  <nav class="rooms" id="rooms" aria-label="Комнаты">
+    <button type="button" data-r="room" class="on"><span class="re">🛋️</span>Комната</button>
+    <button type="button" data-r="kitchen"><span class="re">🍳</span>Кухня</button>
+    <button type="button" data-r="bath"><span class="re">🛁</span>Ванная</button>
+    <button type="button" id="shopBtn"><span class="re">🛒</span>Магазин</button>
+  </nav>
 
   <section class="coll" aria-label="Качества Хамстера">
     <div class="coll-head">
@@ -305,6 +402,60 @@
   </div>
 </div>
 
+<div class="sheet" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="shopTitle">Магазин 🛒</h2>
+      <button class="icon-btn" id="shopClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="stats">У тебя <b id="shopCoins">0</b> 🌻. Семки дают за мини-игру 🎮, задание дня и новые качества.</p>
+    <div class="tabs" id="shopTabs" role="tablist" aria-label="Отделы">
+      <button type="button" data-t="food" class="on" role="tab">Еда</button>
+      <button type="button" data-t="med" role="tab">Аптека</button>
+      <button type="button" data-t="bath" role="tab">Ванная</button>
+    </div>
+    <div class="ward-grid shop-grid" id="shopItems"></div>
+  </div>
+</div>
+
+<div class="sheet" id="lifeSheet" hidden role="dialog" aria-modal="true" aria-labelledby="lifeTitle">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="lifeTitle">Как он?</h2>
+      <button class="icon-btn" id="lifeClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="stats" id="lifeAge"></p>
+    <div class="lrows" id="lifeRows"></div>
+    <h3 class="ward-h">Отпуск 🏡</h3>
+    <p class="sheet-note" style="margin:0 2px 8px">Уезжаешь? Отправь его на дачу: пока он там, шкалы не падают.</p>
+    <div class="tabs" id="vacBtns">
+      <button type="button" data-d="1">1 день</button>
+      <button type="button" data-d="2">2 дня</button>
+      <button type="button" data-d="3">3 дня</button>
+    </div>
+    <ul class="graves" id="graves" hidden></ul>
+    <p class="sheet-note">Растёт, только пока за ним ухаживают: в среднем шкалы выше половины. Два дня не заходил — заберёт бабушка (в хардкоре — нет).</p>
+  </div>
+</div>
+
+<div class="sheet" id="birth" hidden role="dialog" aria-modal="true" aria-labelledby="birthTitle">
+  <div class="sheet-card">
+    <div class="birth-e" aria-hidden="true">🐣</div>
+    <div class="sheet-head"><h2 id="birthTitle">У тебя родился хомячок!</h2></div>
+    <p class="stats">Корми, мой, укладывай спать — и он вырастет в настоящего Хамстера. Как назовёшь?</p>
+    <form id="birthForm" autocomplete="off">
+      <div class="name-row"><input id="birthName" maxlength="16" placeholder="Имя, 2–16 букв" enterkeyhint="go" aria-label="Имя хомячка"></div>
+      <label class="hard-row"><input type="checkbox" id="birthHard"><span><b>💀 Хардкор.</b> Если долго не ухаживать, умрёт по-настоящему. Без хардкора попадёт в больницу.</span></label>
+      <button type="submit" class="big-btn" id="birthGo">Забрать малыша 🍼</button>
+    </form>
+    <p class="restore-msg" id="birthMsg" role="status"></p>
+  </div>
+</div>
+
 <script>
 (() => {
 'use strict';
@@ -352,6 +503,19 @@ const SPARK = 'M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6
 const STAR5 = (() => { let d = ''; for (let i = 0; i < 10; i++){ const r = i % 2 ? 4.6 : 11, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + ' '; } return d + 'Z'; })();
 const SPIRAL = (() => { let d = ''; for (let i = 0; i <= 64; i++){ const a = i / 64 * Math.PI * 4.4, r = 1 + i / 64 * 14; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + ' '; } return d; })();
 const SEED = 'M0 -9 C6 -6 6 6 0 10 C-6 6 -6 -6 0 -9 Z';
+/* Живой Хамстер: где на полу появляются кучки, подсолнух на слюнявчике малыша */
+const POO_AT = [[48, 528], [352, 532], [20, 550]];
+const POO_SVG = POO_AT.map(([x, y]) => `<g class="poo" transform="translate(${x} ${y})" style="display:none">
+    <path d="M-12 -30 q-4 -8 0 -14 M12 -32 q4 -8 0 -14" stroke="#8DAA5C" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>
+    <ellipse cx="0" cy="0" rx="22" ry="9" fill="#7A4A22" stroke="#2B1D14" stroke-width="3"/>
+    <ellipse cx="0" cy="-9" rx="16" ry="8" fill="#8B5A2B" stroke="#2B1D14" stroke-width="3"/>
+    <ellipse cx="0" cy="-17" rx="10" ry="6" fill="#9C6A35" stroke="#2B1D14" stroke-width="3"/>
+    <path d="M0 -23 q5 -6 -1 -11" stroke="#2B1D14" stroke-width="3" fill="#9C6A35" stroke-linecap="round"/>
+    <g><circle cx="-18" cy="-36" r="2.6" fill="#2B1D14"/><animateTransform attributeName="transform" type="rotate" from="0 0 -30" to="360 0 -30" dur="1.3s" repeatCount="indefinite"/></g>
+    <g><circle cx="16" cy="-44" r="2.2" fill="#2B1D14"/><animateTransform attributeName="transform" type="rotate" from="360 0 -34" to="0 0 -34" dur="1.7s" repeatCount="indefinite"/></g>
+  </g>`).join('');
+const FLOWER = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="200" cy="319" rx="4.6" ry="8" transform="rotate(${a} 200 329)" fill="#F7C948" stroke="#2B1D14" stroke-width="1.6"/>`).join('') +
+  '<circle cx="200" cy="329" r="6.5" fill="#7A4A22" stroke="#2B1D14" stroke-width="1.8"/>';
 
 /* ---------- рисунок ---------- */
 const svg = $('#ham');
@@ -376,6 +540,10 @@ svg.innerHTML = `
     <rect x="102" y="530" width="102" height="17" rx="8.5" fill="${C.sole}" stroke="${C.line}" stroke-width="4"/>
     <rect x="186" y="512" width="10" height="17" rx="4" fill="${C.green}" stroke="${C.line}" stroke-width="2.5"/>
     <path d="M110 539 H196" stroke="${C.green}" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+  </g>
+  <g id="footArt">
+    <ellipse cx="158" cy="531" rx="36" ry="17" fill="${C.paw}" stroke="${C.line}" stroke-width="4"/>
+    <path d="M140 524 v10 M154 521 v12 M168 522 v11" stroke="#D98C86" stroke-width="2.6" stroke-linecap="round"/>
   </g>
 </defs>
 <g id="bgScene">
@@ -448,11 +616,67 @@ svg.innerHTML = `
     <path d="M-600 440 H1000" stroke="#2D3A6A" stroke-width="3"/>
     <ellipse cx="200" cy="548" rx="170" ry="24" fill="#3A4C8E" opacity=".55"/>
   </g>
+  <g id="bgKitchen" style="display:none">
+    <rect x="-600" y="-800" width="1600" height="1240" fill="#F6E7CF"/>
+    <rect x="-600" y="236" width="1600" height="204" fill="#FFFDF7"/>
+    <g id="kTiles" stroke="#E9DFCC" stroke-width="2" fill="none"></g>
+    <path d="M-600 236 H1000" stroke="#D9C9AE" stroke-width="3"/>
+    <g transform="translate(-14 90)" stroke="#2B1D14" stroke-linejoin="round">
+      <rect width="104" height="352" rx="12" fill="#EAF3F6" stroke-width="5"/>
+      <path d="M0 122 H104" stroke-width="4"/>
+      <rect x="80" y="44" width="9" height="52" rx="4.5" fill="#9AA3AB" stroke-width="2"/>
+      <rect x="80" y="150" width="9" height="74" rx="4.5" fill="#9AA3AB" stroke-width="2"/>
+      <circle cx="40" cy="56" r="10" fill="#F7C948" stroke-width="2.5"/>
+      <rect x="22" y="168" width="34" height="24" rx="3" fill="#FFFFFF" stroke-width="2.5" transform="rotate(-6 39 180)"/>
+    </g>
+    <g transform="translate(336 64)"><circle r="30" fill="#FFFFFF" stroke="#2B1D14" stroke-width="5"/><path d="M0 0 V-18 M0 0 H13" stroke="#2B1D14" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M296 166 H420" stroke="#A97C52" stroke-width="9" stroke-linecap="round"/>
+    <g stroke="#2B1D14" stroke-width="2.5"><rect x="306" y="122" width="30" height="40" rx="5" fill="#F2C14E"/><rect x="302" y="114" width="38" height="10" rx="3" fill="#D2463A"/>
+      <rect x="352" y="130" width="26" height="32" rx="5" fill="#9ED39B"/><rect x="348" y="122" width="34" height="10" rx="3" fill="#2E9E5E"/></g>
+    <rect x="300" y="330" width="220" height="112" fill="#C9996A" stroke="#2B1D14" stroke-width="4"/>
+    <path d="M352 346 V426" stroke="#A97C52" stroke-width="3"/><circle cx="340" cy="386" r="4" fill="#2B1D14"/><circle cx="364" cy="386" r="4" fill="#2B1D14"/>
+    <rect x="292" y="316" width="230" height="18" rx="5" fill="#EDE7DD" stroke="#2B1D14" stroke-width="4"/>
+    <g stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><path d="M326 316 V286 H382 V316 Z" fill="#D2463A"/><path d="M318 286 H390" stroke-width="5" stroke-linecap="round"/><path d="M354 286 V278" stroke-width="4" stroke-linecap="round"/></g>
+    <rect x="-600" y="440" width="1600" height="520" fill="#DCC6A6"/>
+    <path d="M-600 440 H1000" stroke="#B89E7A" stroke-width="4"/>
+    <path d="M-600 482 H1000 M-600 530 H1000 M20 440 V560 M120 440 V560 M220 440 V560 M320 440 V560" stroke="#CBB28E" stroke-width="2.5"/>
+    <ellipse cx="200" cy="546" rx="186" ry="30" fill="#E9C46A"/>
+    <ellipse cx="200" cy="546" rx="156" ry="20" fill="none" stroke="#D2463A" stroke-width="4" stroke-dasharray="10 8"/>
+  </g>
+  <g id="bgBath" style="display:none">
+    <rect x="-600" y="-800" width="1600" height="1240" fill="#DDEFF4"/>
+    <g id="bTiles" stroke="#C6E1EA" stroke-width="2" fill="none"></g>
+    <g transform="translate(18 34)">
+      <rect width="84" height="108" rx="42" fill="#BFE3FF" stroke="#2B1D14" stroke-width="5"/>
+      <path d="M20 34 L40 16 M24 58 L56 28" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <g stroke="#2B1D14" stroke-width="4" stroke-linejoin="round">
+      <path d="M60 240 V440" stroke="#C9CDD3" stroke-width="12"/>
+      <path d="M58 166 V184" stroke="#9AA3AB" stroke-width="7" stroke-linecap="round"/>
+      <path d="M44 166 H72" stroke-linecap="round"/>
+      <path d="M-6 186 H124 Q120 236 60 240 Q0 236 -6 186 Z" fill="#FFFFFF"/>
+    </g>
+    <path d="M396 -80 V30 Q396 52 372 52" stroke="#9AA3AB" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M340 50 H400 L392 66 H348 Z" fill="#C9CDD3" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"/>
+    <g transform="translate(338 300)" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round">
+      <rect x="18" y="-6" width="58" height="70" rx="8" fill="#FFFFFF"/>
+      <rect x="30" y="4" width="16" height="7" rx="3" fill="#C9CDD3" stroke-width="2"/>
+      <path d="M0 74 H84 Q84 118 52 126 L56 140 H28 L32 126 Q0 118 0 74 Z" fill="#FFFFFF"/>
+      <path d="M-4 66 H88 V78 H-4 Z" fill="#EDE7DD"/>
+    </g>
+    <rect x="-600" y="440" width="1600" height="520" fill="#EEF6F8"/>
+    <path d="M-600 440 H1000" stroke="#B8D4DD" stroke-width="4"/>
+    <path d="M-600 486 H1000 M-600 536 H1000 M-20 440 V560 M60 440 V560 M140 440 V560 M260 440 V560 M340 440 V560 M420 440 V560" stroke="#D3E6EC" stroke-width="2.5"/>
+    <ellipse cx="200" cy="546" rx="186" ry="30" fill="#7FC4D8"/>
+    <ellipse cx="200" cy="546" rx="160" ry="21" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+  </g>
 </g>
+<g id="poops">${POO_SVG}</g>
+<g id="ageG">
 <ellipse id="shadow" cx="200" cy="549" rx="134" ry="11" fill="rgba(40,25,10,.16)"/>
 <g id="hamG">
-  <g id="shoeL"><use href="#shoeArt"/></g>
-  <g id="shoeR"><g transform="translate(400 0) scale(-1 1)"><use href="#shoeArt"/></g></g>
+  <g id="shoeL"><use class="shoe" href="#shoeArt"/><use class="bfoot" href="#footArt"/></g>
+  <g id="shoeR"><g transform="translate(400 0) scale(-1 1)"><use class="shoe" href="#shoeArt"/><use class="bfoot" href="#footArt"/></g></g>
   <g id="legs" stroke-linejoin="round">
     <path d="M131 446 L125 520 Q160 529 196 522 L199 446 Z" fill="${C.jeans}" stroke="${C.line}" stroke-width="4"/>
     <path d="M201 446 L204 522 Q240 529 275 520 L269 446 Z" fill="${C.jeans}" stroke="${C.line}" stroke-width="4"/>
@@ -461,10 +685,16 @@ svg.innerHTML = `
     <path d="M134 466 L130 514 M266 466 L270 514" stroke="${C.jeansSeam}" stroke-width="2"/>
     <path d="M128 510 Q160 518 195 512 M205 512 Q240 518 272 510" stroke="${C.jeansSeam}" stroke-width="2.5" fill="none"/>
   </g>
+  <g class="ab" stroke="${C.line}" stroke-width="4" stroke-linejoin="round">
+    <path d="M136 440 L134 516 Q160 526 194 518 L198 440 Z" fill="#A9D8F0"/>
+    <path d="M202 440 L206 518 Q240 526 266 516 L264 440 Z" fill="#A9D8F0"/>
+    <path d="M138 500 Q164 508 194 502 M206 502 Q236 508 262 500" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
   <g id="body">
-    <path d="M110 326 C102 288 140 262 200 260 C260 262 298 288 290 326 Z" fill="#19191C" stroke="${C.line}" stroke-width="4"/>
-    <path d="M122 310 C92 316 72 350 70 394 C68 432 82 458 106 464 L294 464 C318 458 332 432 330 394 C328 350 308 316 278 310 Z"
+    <path class="jk2" d="M110 326 C102 288 140 262 200 260 C260 262 298 288 290 326 Z" fill="#19191C" stroke="${C.line}" stroke-width="4"/>
+    <path class="jk" d="M122 310 C92 316 72 350 70 394 C68 432 82 458 106 464 L294 464 C318 458 332 432 330 394 C328 350 308 316 278 310 Z"
       fill="url(#jg)" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>
+    <g class="pf">
     <path d="M76 372 Q200 394 324 372 M72 422 Q200 442 328 422" stroke="${C.jacketLine}" stroke-width="3" fill="none"/>
     <path d="M94 354 Q132 366 176 366 M224 366 Q268 366 306 354 M86 404 Q130 416 176 416 M224 416 Q270 416 314 404"
       stroke="${C.jacketHi}" stroke-width="7" stroke-linecap="round" fill="none" opacity=".45"/>
@@ -476,23 +706,62 @@ svg.innerHTML = `
     <circle cx="215" cy="410" r="3.6" fill="${C.silver}" stroke="#55585E" stroke-width="1.2"/>
     <circle cx="215" cy="448" r="3.6" fill="${C.silver}" stroke="#55585E" stroke-width="1.2"/>
     <path d="M234 352 L282 346" stroke="${C.jacketLine}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g class="scarf">
     <path d="M146 292 C160 279 240 279 254 292 L252 334 C234 347 166 347 148 334 Z" fill="url(#hound)" stroke="${C.line}" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M154 306 Q200 319 246 306 M156 322 Q200 335 244 322" stroke="rgba(0,0,0,.33)" stroke-width="2.5" fill="none"/>
+    </g>
+    <g class="col">
     <path d="M118 320 C118 300 128 286 146 278 L158 316 L198 356 L194 364 C166 352 138 342 122 334 Z" fill="#1E1E22" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>
     <path d="M282 320 C282 300 272 286 254 278 L242 316 L202 356 L206 364 C234 352 262 342 278 334 Z" fill="#1E1E22" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g class="pf">
     <circle cx="146" cy="294" r="3.6" fill="${C.silver}" stroke="#55585E" stroke-width="1.2"/>
     <circle cx="254" cy="294" r="3.6" fill="${C.silver}" stroke="#55585E" stroke-width="1.2"/>
+    </g>
+    <g class="ab">
+      <path d="M148 296 Q200 282 252 296 L248 356 Q200 378 152 356 Z" fill="#FFFFFF" stroke="${C.line}" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M156 346 Q200 364 244 346" stroke="#F2A6A4" stroke-width="3" fill="none"/>
+      ${FLOWER}
+      <circle cx="200" cy="400" r="5" fill="#FFFFFF" stroke="${C.line}" stroke-width="2"/>
+      <circle cx="200" cy="424" r="5" fill="#FFFFFF" stroke="${C.line}" stroke-width="2"/>
+      <circle cx="200" cy="448" r="5" fill="#FFFFFF" stroke="${C.line}" stroke-width="2"/>
+    </g>
+    <g class="as">
+      <path d="M164 290 L200 328 L236 290 L224 284 L200 308 L176 284 Z" fill="#FFFFFF" stroke="${C.line}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M200 330 V458" stroke="#234B82" stroke-width="3"/>
+      <path d="M144 300 C150 350 152 410 152 462 M256 300 C250 350 248 410 248 462" stroke="${C.line}" stroke-width="17" stroke-linecap="round" fill="none"/>
+      <path d="M144 300 C150 350 152 410 152 462 M256 300 C250 350 248 410 248 462" stroke="#E58A3A" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <rect x="140" y="372" width="22" height="12" rx="3" fill="#C9CDD3" stroke="${C.line}" stroke-width="2.5"/>
+      <rect x="238" y="372" width="22" height="12" rx="3" fill="#C9CDD3" stroke="${C.line}" stroke-width="2.5"/>
+      <path d="${SEED}" transform="translate(226 412) rotate(20) scale(1.1)" fill="#F7C948" stroke="${C.line}" stroke-width="2"/>
+    </g>
+    <g class="at">
+      <path d="M104 320 C92 280 130 250 200 250 C270 250 308 280 296 320 C272 300 238 292 200 292 C162 292 128 300 104 320 Z" fill="#6A7079" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M184 300 L180 350 M216 300 L220 350" stroke="#F1F1F1" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="180" cy="352" r="4" fill="#F1F1F1" stroke="${C.line}" stroke-width="1.6"/><circle cx="220" cy="352" r="4" fill="#F1F1F1" stroke="${C.line}" stroke-width="1.6"/>
+      <path d="M138 408 Q200 398 262 408 L270 452 Q200 462 130 452 Z" fill="none" stroke="#5F656D" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="${SEED}" transform="translate(242 372) rotate(25) scale(1.15)" fill="#F7C948" stroke="${C.line}" stroke-width="2"/>
+    </g>
+    <g id="dirtB" opacity="0" fill="#7A5230">
+      <ellipse cx="160" cy="430" rx="13" ry="8" opacity=".6"/><ellipse cx="252" cy="390" rx="10" ry="7" opacity=".55"/><ellipse cx="112" cy="380" rx="8" ry="6" opacity=".5"/>
+      <ellipse cx="286" cy="448" rx="9" ry="6" opacity=".5"/>
+    </g>
     <g id="wChain" style="display:none"></g>
     <g id="wGarland" style="display:none"></g>
     <path d="M284 334 Q326 366 314 406 L290 430" stroke="${C.line}" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M284 334 Q326 366 314 406 L290 430" stroke="#26262B" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path class="sl" d="M284 334 Q326 366 314 406 L290 430" stroke="#26262B" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g class="pf">
     <path d="M298 350 Q316 364 320 384" stroke="${C.jacketHi}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/>
     <path d="M296 392 Q312 398 330 392" stroke="${C.jacketLine}" stroke-width="3" fill="none"/>
     <path d="M276 422 L300 442" stroke="${C.jacketLine}" stroke-width="6" stroke-linecap="round"/>
+    </g>
     <path d="M116 334 Q74 366 92 402 L146 396" stroke="${C.line}" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M116 334 Q74 366 92 402 L146 396" stroke="#26262B" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path class="sl" d="M116 334 Q74 366 92 402 L146 396" stroke="#26262B" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g class="pf">
     <path d="M100 350 Q84 364 82 384" stroke="${C.jacketHi}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/>
     <path d="M140 380 L143 412" stroke="${C.jacketLine}" stroke-width="4" stroke-linecap="round"/>
+    </g>
     <g id="pawRelax">
       <ellipse cx="164" cy="396" rx="15" ry="13.5" fill="${C.paw}" stroke="${C.line}" stroke-width="3.5"/>
       <path d="M171 387 q7 3 6 9 M172 397 q6 3 4 8" stroke="${C.line}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -526,8 +795,12 @@ svg.innerHTML = `
     <ellipse id="glow" cx="190" cy="244" rx="80" ry="42" fill="#A8D8FF" opacity="0"/>
     <ellipse id="tint" cx="200" cy="196" rx="112" ry="92" fill="#E2452F" opacity="0"/>
     <ellipse id="frost" cx="200" cy="196" rx="112" ry="92" fill="#8FD3FF" opacity="0"/>
+    <ellipse id="sickT" cx="200" cy="196" rx="112" ry="92" fill="#7BC96F" opacity="0"/>
     <ellipse id="blushL" cx="132" cy="242" rx="20" ry="11" fill="${C.blush}" opacity=".2"/>
     <ellipse id="blushR" cx="268" cy="242" rx="20" ry="11" fill="${C.blush}" opacity=".2"/>
+    <g id="dirtH" opacity="0" fill="#7A5230">
+      <ellipse cx="128" cy="266" rx="11" ry="7" opacity=".55"/><ellipse cx="282" cy="214" rx="9" ry="6" opacity=".5"/><ellipse cx="236" cy="276" rx="7" ry="5" opacity=".5"/>
+    </g>
     <g id="whiskers" stroke="${C.line}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".5">
       <path d="M156 244 Q126 236 100 238 M156 252 Q126 252 102 258 M158 260 Q130 266 110 276"/>
       <path d="M244 244 Q274 236 300 238 M244 252 Q274 252 298 258 M242 260 Q270 266 290 276"/>
@@ -552,6 +825,11 @@ svg.innerHTML = `
         <rect x="183" y="248" width="34" height="14" rx="5" fill="#fff" stroke="${C.line}" stroke-width="3"/>
         <path d="M183 255 H217 M191.5 248 V262 M200 248 V262 M208.5 248 V262" stroke="${C.line}" stroke-width="2"/>
       </g>
+    </g>
+    <g id="thermo" transform="translate(210 262) rotate(24)" style="display:none">
+      <rect x="-2" y="-4.5" width="58" height="9" rx="4.5" fill="#FFFFFF" stroke="${C.line}" stroke-width="2.5"/>
+      <rect x="2" y="-1.8" width="30" height="3.6" rx="1.8" fill="#E2452F"/>
+      <circle cx="0" cy="0" r="6.5" fill="#E2452F" stroke="${C.line}" stroke-width="2.5"/>
     </g>
     <g id="gum" style="display:none">
       <circle id="gumBall" cx="200" cy="262" r="6" fill="${C.gum}" stroke="${C.gumLine}" stroke-width="2.5" opacity=".93"/>
@@ -633,6 +911,7 @@ svg.innerHTML = `
   <path d="${STAR5}" fill="${C.gold}" stroke="${C.line}" stroke-width="2"/>
 </g>
 <g id="fx"></g>
+</g>
 <g id="snow" style="display:none"></g>`;
 
 const G = id => document.getElementById(id);
@@ -647,9 +926,10 @@ const shoeL = G('shoeL'), shoeR = G('shoeR'), shadesEl = G('shades'), crownEl = 
 const gumG = G('gum'), gumBall = G('gumBall'), gumShine = G('gumShine'), splatEl = G('splat');
 const pressEl = G('press'), starsG = G('stars'), starEls = [...starsG.children];
 const fx = G('fx'), locksG = G('locks');
+const ageG = G('ageG'), sickT = G('sickT'), thermoEl = G('thermo'), dirtH = G('dirtH'), dirtB = G('dirtB'), pooEls = [...document.querySelectorAll('#poops .poo')];
 const WEAR_EL = { cap:G('wCap'), beanie:G('wBeanie'), headphones:G('wPhones'), crown:crownEl, chain:G('wChain'),
                   santa:G('wSanta'), antlers:G('wAntlers'), garland:G('wGarland') };
-const BG_EL = { store:G('bgStore'), room:G('bgRoom'), night:G('bgNight'), newyear:G('bgNY') };
+const BG_EL = { store:G('bgStore'), room:G('bgRoom'), night:G('bgNight'), newyear:G('bgNY'), kitchen:G('bgKitchen'), bath:G('bgBath') };
 const frostEl = G('frost'), snowG = G('snow'), noseFill = noseG.querySelector('path');
 const GAR_COLORS = ['#F0405B', '#FFD34D', '#2E9E5E', '#5BC0EB'], garBulbs = [];
 (() => {
@@ -845,7 +1125,14 @@ const MOODS = {
   jealous:  { name:'Ревнивый',   e:'😒', eye:'open', lid:.5, tilt:.3, bl:[2,4], br:[-5,0], mouth:'pout', blush:.35, cheek:1.15, secret:1,
               say:['Ты на других смотришь?!','А как же я?','Ну и иди к ним'], hint:'Загляни в таблицу к другим игрокам' },
   frosty:   { name:'Мерзляк',    e:'🥶', eye:'open', lid:.15, tilt:-.4, bl:[-6,-4], br:[-6,-4], mouth:'grit', blush:0, frost:.35, secret:1,
-              say:['Бр-р-р!','Холодно же!','Хватит снежками!'], hint:'Зимой тыкай мимо хомяка — полетят снежки' }
+              say:['Бр-р-р!','Холодно же!','Хватит снежками!'], hint:'Зимой тыкай мимо хомяка — полетят снежки' },
+  /* состояния «Живого Хамстера» — не качества, в коллекцию не идут */
+  hungry:   { name:'Голодный',   e:'🤤', eye:'open', lid:.4, tilt:-.5, bl:[-6,-3], br:[-6,-3], mouth:'pout', blush:.2, say:['Есть хочу 🥺','Покорми меня','Живот урчит…'] },
+  tired:    { name:'Устал',      e:'😪', eye:'open', lid:.64, tilt:-.2, bl:[1,-1], br:[1,-1], mouth:'flat', blush:.15, say:['Спать хочу…','Глаза слипаются','Уложи меня 💡'] },
+  ill:      { name:'Болеет',     e:'🤒', eye:'open', lid:.5, tilt:-.6, bl:[-8,-4], br:[-8,-4], mouth:'wavy', blush:.1, say:['Мне плохо…','Кхе-кхе','Дай таблетку 💊'] },
+  dirty:    { name:'Грязнуля',   e:'🫠', eye:'open', lid:.45, tilt:-.3, bl:[-2,-1], br:[-2,-1], mouth:'flat', blush:.15, say:['Я весь липкий','Хочу в душ 🚿','Фу, я грязный'] },
+  sad:      { name:'Грустит',    e:'😔', eye:'open', lid:.5, tilt:-.7, bl:[-6,-4], br:[-6,-4], mouth:'frown', blush:.1, say:['Мне скучно…','Поиграй со мной','Погладь меня'] },
+  wash:     { name:'Моется',     e:'🛁', eye:'closed', bl:[-3,-3], br:[-3,-3], mouth:'smile', blush:.5 }
 };
 const ORDER = ['cool','kind','cute','love','laugh','bliss','surprised','angry','offended','bored','sleep','grumpy','stylish',
                'glutton','sneeze','dizzy','carry','dance','gum',
@@ -866,6 +1153,7 @@ let DAY = store.get('hamster.day', null);
 if (!DAY || DAY.date !== todayKey()) DAY = { date:todayKey(), moods:[], pets:0, seeds:0, catchBest:0, done:false };
 const GAME = { on:false, phase:'', t0:0, score:0, items:[], spawnT:0, hx:200, target:200, endAt:0, best:+store.get('hamster.best', 0) || 0 };
 const W = Object.assign({ head:null, neck:null, face:null, bg:'plain' }, store.get('hamster.wear', {}) || {});
+let ROOM = 'room';
 /* Новый год: сезон с 25 ноября по 14 января. Вещи из подарков — биты extras на сервере (порядок не менять). */
 const NY_ITEMS = ['santa', 'antlers', 'garland', 'tree'];
 const NY = new Set((store.get('hamster.ny', []) || []).filter(k => NY_ITEMS.includes(k)));
@@ -1075,8 +1363,9 @@ shareBtn.addEventListener('click', async () => {
 });
 
 function unlock(m){
-  if (m === 'neutral' || collected.has(m)) return;
+  if (!ORDER.includes(m) || collected.has(m)) return;
   collected.add(m); store.set(KEY, [...collected]);
+  LF.coins += QUAL_PAY; LF.n.fun = Math.min(100, LF.n.fun + 5); lifeChanged();
   renderChips(m); buzz('ok');
   saveProgress();
   const n = mainCount();
@@ -1090,14 +1379,14 @@ function unlock(m){
   }
   const M = MOODS[m];
   if (ORDER.indexOf(m) >= MAIN){
-    toast(`Секретное качество: ${M.e} ${M.name}! 🤫 ${secretCount()}/${SECRETS}`, 3400);
+    toast(`Секретное качество: ${M.e} ${M.name}! 🤫 ${secretCount()}/${SECRETS} · +${QUAL_PAY} 🌻`, 3400);
     SFX.fanfare();
   } else if (n === MAIN){
     if (!store.get('hamster.crownGiven', false)){ store.set('hamster.crownGiven', true); W.head = 'crown'; store.set('hamster.wear', W); applyWear(); SP.bounce.v -= 200; }
     toast(`Все ${MAIN} качеств собраны! Держи корону 👑`, 4200);
     SFX.fanfare(); confetti();
   } else {
-    toast(`Новое качество: ${M.e} ${M.name} · ${n}/${MAIN}`);
+    toast(`Новое качество: ${M.e} ${M.name} · ${n}/${MAIN} · +${QUAL_PAY} 🌻`);
     setTimeout(SFX.chime, 250);
   }
   checkNewItems(true);
@@ -1131,10 +1420,10 @@ function badName(s){
   const l = s.toLowerCase();
   return BAD_RU.test(l.replace(/[aceopxykmth03]/g, ch => LOOK[ch]).replace(/[^а-яё]/g, '')) || BAD_EN.test(l.replace(/[^a-z]/g, ''));
 }
-function dbCall(fn, body){
+function dbCall(fn, body, keep){
   const h = { apikey:DB.key, 'Content-Type':'application/json' };
   if (DB.key.startsWith('eyJ')) h.Authorization = 'Bearer ' + DB.key;
-  return fetch(DB.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers:h, body:JSON.stringify(body || {}) })
+  return fetch(DB.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers:h, body:JSON.stringify(body || {}), keepalive:!!keep })
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then(t => t ? JSON.parse(t) : null);
 }
@@ -1253,6 +1542,7 @@ restoreForm.addEventListener('submit', async e => {
       toast(`Вернул! Качеств: ${mainCount()} из ${MAIN}`, 3000);
       checkNewItems(true);
       loadBoard();
+      LIFE.synced = false; LIFE.fresh = true; lifeLoad();
     } else restoreMsg.textContent = r && r.status === 'not_found' ? 'Такого кода нет. Проверь буквы и цифры.' : 'Не получилось. Попробуй ещё раз.';
   } catch (err) {
     restoreMsg.textContent = 'Нет связи с базой. Проверь интернет.';
@@ -1273,8 +1563,8 @@ $('#nameDice').addEventListener('click', () => { nameInput.value = randomNick();
 
 /* знакомство: при первом заходе спросить ник (с готовым вариантом) */
 const welEl = $('#welcome'), welForm = $('#welForm'), welInput = $('#welInput'), welMsg = $('#welMsg');
-function openWelcome(){ if (ME.name) return; welInput.value = tgName() || randomNick(); welMsg.textContent = ''; welEl.hidden = false; }
-function closeWelcome(){ welEl.hidden = true; store.set('hamster.welcomed', true); }
+function openWelcome(){ if (ME.name) return; if (!birthEl.hidden){ LIFE.welcomeLater = true; return; } welInput.value = tgName() || randomNick(); welMsg.textContent = ''; welEl.hidden = false; }
+function closeWelcome(){ welEl.hidden = true; store.set('hamster.welcomed', true); if (LIFE.birthLater){ LIFE.birthLater = false; setTimeout(openBirth, 300); } }
 $('#welDice').addEventListener('click', () => { welInput.value = randomNick(); welMsg.textContent = ''; });
 $('#welSkip').addEventListener('click', () => { closeWelcome(); toast('Ок! Попасть в таблицу можно потом: кнопка 🏆 вверху', 3200); });
 $('#welRestore').addEventListener('click', () => { closeWelcome(); openBoard(); setTimeout(() => restoreInput.focus(), 80); });
@@ -1391,6 +1681,8 @@ function setTrans(m, ms, now){ S.trans = m; S.transUntil = now + ms; if (S.mood 
 function chooseMood(now, stroking){
   const idle = (now - S.lastAct) / 1000;
   let m;
+  if (lifeAway()) return;
+  if (LF.sleep && !GAME.on){ if (S.mood !== 'sleep') enterMood('sleep', now); return; }
   if (S.anger >= .8 && !S.carry && S.trans !== 'dance'){ S.trans = null; m = 'angry'; }
   else if (S.trans && now < S.transUntil) m = S.trans;
   else {
@@ -1406,7 +1698,7 @@ function chooseMood(now, stroking){
     else if (S.acc.cheek > .5) m = 'cute';
     else if (S.started && idle > 24 && !S.gum.on) m = 'sleep';
     else if (S.started && idle > 9) m = 'bored';
-    else m = 'neutral';
+    else m = baseMood();
     const sticky = ['kind','cute','laugh','bliss','love'];
     if (m === 'neutral' && sticky.includes(S.mood) && now - S.lastAct < 1400) m = S.mood;
   }
@@ -1464,7 +1756,7 @@ function trackCircle(p){
   S.circLast = a;
 }
 function onMove(e, t){
-  const p = toSvg(e.clientX, e.clientY);
+  const p = toHam(toSvg(e.clientX, e.clientY));
   if (P.t){
     const dt = clamp((t - P.t) / 1000, .004, .1);
     const dist = Math.hypot(p.x - P.x, p.y - P.y);
@@ -1488,7 +1780,7 @@ function moveAll(e){
   if (list && list.length > 1) list.forEach(ev => onMove(ev, evTime(ev)));
   else onMove(e, evTime(e));
 }
-const isUI = e => e.target && e.target.closest && e.target.closest('button');
+const isUI = e => e.target && e.target.closest && e.target.closest('button, #tray, #door, #lifeOv');
 stage.addEventListener('pointerdown', e => {
   if (isUI(e)) return;
   if (P.id !== null && P.id !== e.pointerId) return;
@@ -1544,11 +1836,13 @@ document.addEventListener('visibilitychange', () => {
 function onTap(z, now){
   S.lastAct = now;
   buzz('light');
+  if (lifeAway()) return;
+  if (LF.sleep){ lifeWake(true); return; }
   if (S.gum.on && !S.gum.deflate){
     const g = gumCenter();
     if (Math.hypot(P.downX - g.x, P.downY - g.y) < g.r + 10 && g.r > 8){ popGum(true, now); return; }
   }
-  if (!z){ if (isNY() && !S.carry) throwSnow(P.downX, P.downY, now); return; }
+  if (!z){ if (tapPoop()) return; if (isNY() && !S.carry) throwSnow(P.downX, P.downY, now); return; }
   if (S.mood === 'sleep'){ setTrans('grumpy', 3200, now); return; }
   if (S.carry) return;
   if (z === 'nose'){
@@ -1579,8 +1873,10 @@ seedBtn.addEventListener('click', () => {
   audioInit(); firstTouch(true);
   const now = clock();
   S.lastAct = now;
+  if (lifeAway()) return;
+  if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
   if (S.flights.length >= 3) return;
-  const r = seedBtn.getBoundingClientRect(), p = toSvg(r.left + r.width / 2, r.top + r.height / 2);
+  const r = seedBtn.getBoundingClientRect(), p = toHam(toSvg(r.left + r.width / 2, r.top + r.height / 2));
   const n = el('path', { d:SEED, fill:'#2E2E33', stroke:C.line, 'stroke-width':1.5 }, fx);
   S.flights.push({ n, x0:p.x, y0:p.y, t:0, dur:.5 });
   SFX.toss();
@@ -1592,11 +1888,12 @@ function updateFlights(dt, now){
     const k = Math.min(1, f.t / f.dur), ox = S.carry ? S.carry.dx.x : 0, oy = S.carry ? S.carry.dy.x : 0;
     const x = f.x0 + (200 + ox - f.x0) * k, y = f.y0 + (256 + oy - f.y0) * k - Math.sin(k * Math.PI) * 140;
     f.n.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k * 540).toFixed(0)}) scale(${(1.4 - k * .5).toFixed(2)})`);
-    if (k >= 1){ f.n.remove(); S.flights.splice(i, 1); eatSeed(now); }
+    if (k >= 1){ f.n.remove(); S.flights.splice(i, 1); if (f.done) f.done(now); else eatSeed(now); }
   }
 }
 function eatSeed(now){
   S.seeds++; S.lastSeed = now; S.chewUntil = now + 900; S.lastAct = now;
+  LF.n.food = Math.min(100, LF.n.food + 1.5); LIFE.dirty = true;
   DAY.seeds++; saveDay(); checkQuests();
   SFX.crunch(); SP.chL.v += 1.5; SP.chR.v += 1.5;
   S.anger = Math.max(0, S.anger - .3); S.love = Math.min(1.05, S.love + .05);
@@ -1695,6 +1992,9 @@ function tick(){
   const engaged = P.down || (P.type === 'mouse' && P.over);
   const stroking = !S.carry && !GAME.on && engaged && !!P.zone && now - P.lastMove < 120 && P.rub > 30;
   const fast = stroking && P.rub > FAST;
+  if (now - LIFE.tickAt > 1000){ LIFE.tickAt = now; lifeTick(); }
+  lifeFrame(dt, now);
+  if (stroking && LF.sleep) lifeWake(true);
 
   if (stroking){
     S.lastAct = now;
@@ -1986,8 +2286,11 @@ function animate(dt, t, now, stroking){
   shadowEl.setAttribute('opacity', (.4 + shS * .6).toFixed(3));
   const sq = clamp(SP.squash.x, -.12, .12);
   headG.setAttribute('transform', `translate(${(SP.hx.x + SP.hdx.x).toFixed(2)} ${SP.hdy.x.toFixed(2)}) rotate(${SP.tilt.x.toFixed(2)} 200 300) translate(200 292) scale(${(1 + sq * .6).toFixed(4)} ${(1 - sq).toFixed(4)}) translate(-200 -292)`);
-  const bs = clamp(SP.body.x, -.1, .1);
-  bodyG.setAttribute('transform', `translate(${SP.bdx.x.toFixed(2)} 0) translate(200 464) scale(${(1 + bs * .6).toFixed(4)} ${(1 - bs).toFixed(4)}) translate(-200 -464)`);
+  const bs = clamp(SP.body.x, -.1, .1), fat = 1 + (LF.fat || 0) * .0022;
+  bodyG.setAttribute('transform', `translate(${SP.bdx.x.toFixed(2)} 0) translate(200 464) scale(${((1 + bs * .6) * fat).toFixed(4)} ${(1 - bs).toFixed(4)}) translate(-200 -464)`);
+  const ageT = GAME.on ? 1 : stageOf().s;
+  if (AGE.snap){ AGE.cur = ageT; AGE.snap = false; } else AGE.cur += (ageT - AGE.cur) * (1 - Math.exp(-dt * 2.5));
+  if (Math.abs(AGE.cur - AGE.set) > 1e-4){ AGE.set = AGE.cur; ageG.setAttribute('transform', `translate(200 548) scale(${AGE.cur.toFixed(4)}) translate(-200 -548)`); }
   earL.setAttribute('transform', `rotate(${clamp(SP.earL.x, -28, 28).toFixed(2)} 104 112)`);
   earR.setAttribute('transform', `rotate(${clamp(SP.earR.x, -28, 28).toFixed(2)} 296 112)`);
   const chTarget = F.cur.cheek + Math.min(S.seeds, 14) * .03;
@@ -2028,6 +2331,7 @@ function renderPets(){ petsEl.textContent = `🖐 ${PST.total}`; }
 let petSaveT = 0;
 function addPet(){
   PST.total++; PST.unsent++; DAY.pets++;
+  lifeFun(.4);
   if (PST.total % 2 === 0) buzz('sel');
   renderPets();
   const now = clock();
@@ -2099,7 +2403,7 @@ questEl.addEventListener('click', () => {
 });
 function saveDay(){ store.set('hamster.day', DAY); }
 function noteMood(m){
-  if (m === 'neutral' || GAME.on || DAY.moods.includes(m)) return;
+  if (!ORDER.includes(m) || GAME.on || DAY.moods.includes(m)) return;
   DAY.moods.push(m); saveDay(); checkQuests();
 }
 let questRenderT = 0;
@@ -2111,7 +2415,8 @@ function checkQuests(){
       DAY.done = true; saveDay();
       const t = todayKey();
       if (ST.last !== t){ ST.n = ST.last === yesterdayKey() ? ST.n + 1 : 1; ST.last = t; ST.best = Math.max(ST.best, ST.n); store.set('hamster.streak', ST); }
-      setTimeout(() => { toast(`🎯 Задание дня выполнено! Серия: ${ST.n} 🔥`, 3600); SFX.fanfare(); confetti(); }, 900);
+      LF.coins += QUEST_PAY; lifeChanged();
+      setTimeout(() => { toast(`🎯 Задание дня выполнено! +${QUEST_PAY} 🌻 · серия ${ST.n} 🔥`, 3600); SFX.fanfare(); confetti(); }, 900);
       saveProgress(); checkNewItems(true);
     }
   }
@@ -2153,7 +2458,8 @@ function applyWear(){
   const bgIt = BGS.find(b => b.id === W.bg); if (!bgIt || !itemOpen(bgIt)){ W.bg = 'plain'; fix = true; }
   if (fix) store.set('hamster.wear', W);
   for (const id in WEAR_EL) WEAR_EL[id].style.display = (W.head === id || W.neck === id) ? '' : 'none';
-  for (const id in BG_EL) BG_EL[id].style.display = W.bg === id ? '' : 'none';
+  const bgNow = ROOM === 'room' ? W.bg : ROOM;
+  for (const id in BG_EL) BG_EL[id].style.display = bgNow === id ? '' : 'none';
   noseFill.setAttribute('fill', W.head === 'antlers' ? '#E2452F' : C.nose);
 }
 function wearToggle(id){
@@ -2201,7 +2507,9 @@ function checkNewItems(announce){
 const hud = $('#gameHud'), gScore = $('#gScore'), gTime = $('#gTime'), gBig = $('#gameBig');
 const GAME_LEN = 20;
 function startGame(){
-  if (GAME.on) return;
+  if (GAME.on || lifeAway()) return;
+  if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
+  if (LF.n.energy < 8){ say('Нет сил играть… Уложи меня 💡'); return; }
   audioInit(); firstTouch(true);
   [boardEl, wardEl, welEl].forEach(x => { x.hidden = true; });
   const now = clock();
@@ -2246,7 +2554,9 @@ function endGame(now){
   if (rec){ GAME.best = GAME.score; store.set('hamster.best', GAME.best); }
   DAY.catchBest = Math.max(DAY.catchBest, GAME.score); saveDay(); checkQuests();
   gBig.hidden = false; gBig.textContent = '🌻 ' + GAME.score;
-  toast(rec && GAME.score > 0 ? `Новый рекорд: ${GAME.score} 🌻!` : `Поймал ${GAME.score} 🌻 · рекорд ${GAME.best}`, 3200);
+  const pay = gamePay(GAME.score);
+  const payTxt = pay > 0 ? ` · в кошелёк +${pay} 🌻` : GAME.score > 0 ? ' · на сегодня семки за игру кончились' : '';
+  toast((rec && GAME.score > 0 ? `Новый рекорд: ${GAME.score} 🌻!` : `Поймал ${GAME.score} 🌻 · рекорд ${GAME.best}`) + payTxt, 3400);
   if (rec && GAME.score > 0){ SFX.fanfare(); confetti(); } else SFX.chime();
   saveProgress();
 }
@@ -2296,13 +2606,14 @@ function openGift(){
   if (!giftAvailable()) return;
   audioInit(); firstTouch(true);
   store.set('hamster.giftDay', todayKey()); DAY.gift = true; saveDay();
+  LF.coins += GIFT_PAY; lifeChanged();
   const left = NY_ITEMS.filter(k => !NY.has(k));
   let e = '🎉', t = 'Хо-хо-хо! Всё новогоднее у тебя уже есть';
   if (left.length){
     const k = left.includes('santa') ? 'santa' : pick(left);
     NY.add(k); store.set('hamster.ny', [...NY]);
     const it = [...WEAR_ITEMS, ...BGS].find(x => x.need && x.need.ny === k);
-    e = it.e; t = `${it.name}! Ищи в гардеробе 👕`;
+    e = it.e; t = `${it.name}! Ищи в гардеробе 👕 · +${GIFT_PAY} 🌻`;
     store.set('hamster.seen', [...new Set([...(store.get('hamster.seen', []) || []), it.id])]);
   }
   giftPop.querySelector('.gp-e').textContent = e; giftPop.querySelector('.gp-t').textContent = t;
@@ -2379,7 +2690,7 @@ function startSession(){
   if (S.sessionStarted || !dbOn()) return;
   S.sessionStarted = true;
   dbCall('hamster_log_visit', { p_device:ME.id }).catch(() => {});
-  saveProgress(true).then(() => tgJoinChat());
+  saveProgress(true).then(() => { tgJoinChat(); lifeLoad(); });
 }
 function tgJoinChat(){
   if (!TG.chat || !dbOn() || tgJoined) return;
@@ -2451,12 +2762,567 @@ if (/tgWebAppData=/.test(location.hash + location.search)){
   }
 }
 
+/* ---------- Живой Хамстер (этап 1): шкалы, рост, семки, дом ----------
+   Время настоящее: закрыл игру — шкалы всё равно идут, при входе досчитываем.
+   Состояние — в localStorage и в базе (таблица hamster_life), сервер проверяет семки и возраст. */
+const H_MS = 36e5, D_MS = 864e5, LKEY = 'hamster.life.v1';
+const STAGES = [
+  { k:'baby',   e:'🍼', name:'Малыш',     from:0,  s:.62 },
+  { k:'school', e:'🎒', name:'Школьник',  from:3,  s:.76 },
+  { k:'teen',   e:'🎧', name:'Подросток', from:10, s:.88 },
+  { k:'adult',  e:'🧥', name:'Взрослый',  from:21, s:1 }
+];
+const NEEDS = [
+  { k:'food',   e:'🍔', name:'Сытость' },
+  { k:'energy', e:'⚡', name:'Энергия' },
+  { k:'clean',  e:'🫧', name:'Чистота' },
+  { k:'fun',    e:'😊', name:'Настроение' },
+  { k:'health', e:'❤️', name:'Здоровье' }
+];
+const RATE = { food:6.25, energy:5, clean:4, fun:5 };   /* сколько падает за час */
+const SHOP = [
+  { id:'meal',   tab:'food', e:'🍲', name:'Обед',          price:15, eff:{ food:40 }, toilet:1 },
+  { id:'milk',   tab:'food', e:'🥛', name:'Молоко',        price:8,  eff:{ food:15, energy:8 } },
+  { id:'treat',  tab:'food', e:'🍕', name:'Пицца',         price:40, eff:{ food:30, fun:15 }, fat:6, toilet:1 },
+  { id:'coffee', tab:'food', e:'☕', name:'Кофе',          price:10, eff:{ energy:20 }, from:'teen' },
+  { id:'boost',  tab:'food', e:'🥤', name:'«Бодрячок»',    price:25, eff:{ energy:40, health:-10 }, from:'teen' },
+  { id:'tea',    tab:'med',  e:'🍵', name:'Чай с малиной', price:20, eff:{ health:10, fun:5 }, cure:.5 },
+  { id:'pill',   tab:'med',  e:'💊', name:'Таблетка',      price:30, eff:{ health:5 }, cure:1 },
+  { id:'soap',   tab:'bath', e:'🧼', name:'Мыло',          price:10, pack:5 }
+];
+const DOCTOR = 150, HOSP_OUT = 100, GAME_CAP = 150, QUEST_PAY = 50, QUAL_PAY = 10, GIFT_PAY = 30;
+const LIFE = { off:0, skip:0, synced:false, fresh:false, busy:false, again:false, dirty:false, tickAt:-1e9, sayAt:0, coughAt:0, lastStage:null,
+               birthLater:false, welcomeLater:false, birthShown:false, saveAt:0, hiddenAt:0, putT:0 };
+const lifeNow = () => Date.now() + LIFE.off + LIFE.skip;
+const veteran = () => collected.size > 0 || PST.total > 0 || !!ME.name || !!store.get('hamster.welcomed', false);
+function newLife(kind, o = {}){
+  const now = lifeNow(), adult = kind === 'adult';
+  return { v:1, ver:o.ver || 0, born:now, t:now, age:adult ? 21 * D_MS : 0, name:o.name || 'Хамстер', hard:!!o.hard, named:adult,
+           n:{ food:80, energy:85, clean:90, fun:75, health:100 }, fat:0, coins:o.coins != null ? o.coins : (adult ? 300 : 100),
+           inv:Object.assign({ meal:2, milk:2, soap:5, tea:1 }, o.inv || {}), sick:0, sleep:0, auto:false, poopAt:0, poops:0,
+           hosp:0, vac:0, dead:null, graves:o.graves || [], earn:{ d:'', g:0 }, gen:(o.gen || 0) + 1 };
+}
+let LF = store.get(LKEY, null);
+if (!LF || LF.v !== 1 || !LF.n){ LF = newLife(veteran() ? 'adult' : 'baby'); LIFE.fresh = true; }
+const ageDays = () => Math.floor((LF.age || 0) / D_MS);
+function stageOf(){ const d = ageDays(); let st = STAGES[0]; STAGES.forEach(x => { if (d >= x.from) st = x; }); return st; }
+const stIdx = k => STAGES.findIndex(x => x.k === k);
+const lifeAway = () => !!(LF.hosp || LF.vac || LF.dead);
+const needToilet = () => !!LF.poopAt && lifeNow() >= LF.poopAt;
+const avgNeed = () => (LF.n.food + LF.n.energy + LF.n.clean + LF.n.fun + LF.n.health) / 5;
+const AGE = { cur:1, set:-1, snap:true };
+const toHam = p => ({ x:200 + (p.x - 200) / AGE.cur, y:548 + (p.y - 548) / AGE.cur });
+const fromHam = (x, y) => ({ x:200 + (x - 200) * AGE.cur, y:548 + (y - 548) * AGE.cur });
+function baseMood(){
+  if (LF.sick) return 'ill';
+  const n = LF.n;
+  if (n.food < 25) return 'hungry';
+  if (n.energy < 20) return 'tired';
+  if (n.clean < 20) return 'dirty';
+  if (n.fun < 20) return 'sad';
+  return 'neutral';
+}
+
+/* прошедшее время — шагами по 10 минут */
+function simulate(to){
+  const n = LF.n, ev = [];
+  let t = LF.t || to;
+  if (to - t > 30 * D_MS) t = to - 30 * D_MS;
+  while (t < to && !LF.dead){
+    const step = Math.min(to - t, 6e5), h = step / H_MS;
+    if (LF.vac){ if (t + step >= LF.vac){ t = LF.vac; LF.vac = 0; ev.push('vacEnd'); } else t += step; continue; }
+    if (LF.hosp){ if (t + step >= LF.hosp){ t = LF.hosp; discharge(); ev.push('hospOut'); } else t += step; continue; }
+    const asleep = !!LF.sleep, slow = asleep ? 1 / 3 : 1;
+    n.food -= RATE.food * h * slow;
+    n.clean -= (RATE.clean + LF.poops * 3) * h * slow;
+    n.fun -= (asleep ? 1 : RATE.fun + LF.poops * 2) * h;
+    n.energy += asleep ? 14 * h : -RATE.energy * h;
+    const low = (n.food < 15) + (n.clean < 15) + (n.energy < 10) + (n.fun < 10);
+    let dh = -4 * low * h;
+    if (LF.sick) dh -= (LF.sick === 2 ? 5 : 2) * h;
+    else if (!low && avgNeed() >= 50) dh += 2 * h;
+    n.health += dh;
+    for (const k in n) n[k] = clamp(n[k], 0, 100);
+    if (!LF.sick){
+      const risk = (n.clean < 20) + (n.food < 10) + (n.energy < 10) + (LF.fat > 70);
+      if (risk && Math.random() < 1 - Math.pow(1 - .1 * risk, h)){ LF.sick = 1; ev.push('sick'); }
+    } else if (LF.sick === 1 && n.health < 30){ LF.sick = 2; ev.push('sicker'); }
+    if (asleep && n.energy >= 100){ LF.sleep = 0; ev.push('woke'); }
+    else if (!asleep && n.energy <= 3){ LF.sleep = t; LF.auto = true; ev.push('fell'); }
+    if (LF.poopAt && t + step >= LF.poopAt + 45 * 6e4){ LF.poops = Math.min(3, LF.poops + 1); LF.poopAt = 0; n.clean = Math.max(0, n.clean - 10); ev.push('poop'); }
+    LF.fat = Math.max(0, LF.fat - 3 * h / 24);
+    if (avgNeed() >= 50) LF.age += step;
+    if (n.health <= 0){
+      if (LF.hard){
+        LF.dead = { at:t + step, days:ageDays() + 1, name:LF.name };
+        LF.graves = (LF.graves || []).concat([{ name:LF.name, days:ageDays() + 1, at:t + step }]).slice(-20);
+        LF.sleep = 0; ev.push('dead');
+      } else { LF.hosp = t + step + 24 * H_MS; LF.sleep = 0; ev.push('hosp'); }
+    }
+    t += step;
+  }
+  LF.t = Math.max(LF.t || 0, to);
+  return ev;
+}
+function discharge(){
+  LF.hosp = 0; Object.assign(LF.n, { food:70, energy:80, clean:85, fun:50, health:70 });
+  LF.sick = 0; LF.poops = 0; LF.poopAt = 0; LF.sleep = 0;
+}
+function granny(now){
+  Object.assign(LF.n, { food:92, energy:90, clean:75, fun:40, health:90 });
+  LF.fat = Math.min(100, LF.fat + 15); LF.sick = 0; LF.poops = 0; LF.poopAt = 0; LF.sleep = 0; LF.t = now;
+}
+function lifeTick(){
+  const now = lifeNow();
+  let ev;
+  if (!LF.hard && !LF.vac && !LF.hosp && !LF.dead && now - (LF.t || now) > 2 * D_MS){ granny(now); ev = ['granny']; }
+  else ev = simulate(now);
+  const st = stageOf().k;
+  if (LIFE.lastStage && st !== LIFE.lastStage && stIdx(st) > stIdx(LIFE.lastStage)) grewUp(st);
+  LIFE.lastStage = st;
+  [...new Set(ev)].forEach(lifeEvent);
+  if (ev.length) lifeChanged(); else { store.set(LKEY, LF); renderLife(); }
+  const c = clock();
+  if (S.started && !LF.sleep && !lifeAway() && !GAME.on && c - LIFE.sayAt > 30000 && needToilet()){
+    LIFE.sayAt = c; say(pick(['Хочу в туалет! 🚽', 'Где тут туалет?!', 'Срочно в ванную 🚽']));
+  }
+  if (S.started && LF.sick && !LF.sleep && !lifeAway() && !GAME.on && !S.trans && !S.carry && c - LIFE.coughAt > 26000){
+    LIFE.coughAt = c; setTrans('sneeze', 2500, c);
+  }
+  if (LIFE.dirty && Date.now() - LIFE.saveAt > 60000){ LIFE.saveAt = Date.now(); lifePut(); }
+}
+function lifeEvent(e){
+  if (e === 'granny') notice('👵', `Тебя долго не было, и ${LF.name} пожил у бабушки. Она откормила его пирожками 🥧`, 5200);
+  else if (e === 'sick'){ say('Что-то мне плохо 🤒'); toast('Он заболел: дай 💊 таблетку или 🍵 чай на кухне', 3600); }
+  else if (e === 'sicker') toast('Ему совсем плохо — нужен врач 🩺 (Магазин → Аптека)', 3800);
+  else if (e === 'hosp'){ toast(`${LF.name} попал в больницу 🚑`, 3600); SFX.growl(); }
+  else if (e === 'hospOut') toast(`${LF.name} вернулся из больницы 🏠`, 3000);
+  else if (e === 'vacEnd') toast(`${LF.name} вернулся с дачи 🏡`, 3000);
+  else if (e === 'poop' && S.started) say('Ой… не успел 😳');
+  else if (e === 'woke' && S.started) say('Выспался! ☀️');
+  else if (e === 'fell' && S.started) toast('Он так устал, что уснул прямо тут 😴', 3000);
+  else if (e === 'dead'){ SFX.sigh(); buzz('heavy'); }
+}
+function grewUp(k){
+  const st = STAGES[stIdx(k)];
+  AGE.snap = false;
+  setTimeout(() => { notice(st.e, `${LF.name} подрос! Теперь он ${st.name}`, 3600); SFX.fanfare(); confetti(); buzz('ok'); }, 500);
+}
+function notice(e, text, ms = 3000){
+  giftPop.querySelector('.gp-e').textContent = e; giftPop.querySelector('.gp-t').textContent = text;
+  giftPop.hidden = false; clearTimeout(S.giftT); S.giftT = setTimeout(() => { giftPop.hidden = true; }, ms);
+}
+function lifeFun(x){ if (LF.sleep || lifeAway()) return; LF.n.fun = Math.min(100, LF.n.fun + x); LIFE.dirty = true; }
+function lifeChanged(){
+  LIFE.dirty = true; store.set(LKEY, LF); renderLife();
+  clearTimeout(LIFE.putT); LIFE.putT = setTimeout(lifePut, 4000);
+}
+function gamePay(score){
+  const d = todayKey(); if (!LF.earn || LF.earn.d !== d) LF.earn = { d, g:0 };
+  const pay = Math.max(0, Math.min(score, GAME_CAP - LF.earn.g));
+  LF.earn.g += pay; LF.coins += pay;
+  LF.n.fun = Math.min(100, LF.n.fun + 12); LF.n.energy = Math.max(0, LF.n.energy - 8);
+  lifeChanged();
+  return pay;
+}
+
+/* ---------- шкалы на экране, комнаты, поднос с вещами ---------- */
+const needEls = {};
+document.querySelectorAll('#needsBtn .need').forEach(x => { needEls[x.dataset.k] = { root:x, u:x.querySelector('u') }; });
+const coinsN = $('#coinsN'), ageNowEl = $('#ageNow'), hamNameEl = $('#hamName'), lampBtn = $('#lampBtn'), tray = $('#tray'), doorEl = $('#door'), ovEl = $('#lifeOv');
+const roomsEl = $('#rooms'), shopEl = $('#shop'), shopItems = $('#shopItems'), shopCoins = $('#shopCoins'), lifeSheetEl = $('#lifeSheet');
+const birthEl = $('#birth'), birthForm = $('#birthForm'), birthName = $('#birthName'), birthHard = $('#birthHard'), birthMsg = $('#birthMsg');
+const roomBtn = k => roomsEl.querySelector(`[data-r="${k}"]`);
+let trayKey = '', ovKey = null;
+function applyStage(){ const cls = 'st-' + stageOf().k; if (svg.getAttribute('class') !== cls) svg.setAttribute('class', cls); }
+function renderLife(){
+  const n = LF.n, away = lifeAway();
+  NEEDS.forEach(d => { const v = Math.round(n[d.k]), x = needEls[d.k]; x.u.style.width = v + '%'; x.root.className = 'need' + (v < 25 ? ' low' : v < 50 ? ' mid' : ''); });
+  coinsN.textContent = LF.coins;
+  const st = stageOf();
+  ageNowEl.textContent = `${st.e} ${st.name}`;
+  if (hamNameEl.textContent !== LF.name) hamNameEl.textContent = LF.name;
+  applyStage();
+  stage.classList.toggle('dark', !!LF.sleep && !away);
+  stage.classList.toggle('away', away);
+  lampBtn.textContent = LF.sleep ? '☀️' : '💡';
+  lampBtn.setAttribute('aria-label', LF.sleep ? 'Разбудить' : 'Уложить спать');
+  roomBtn('bath').classList.toggle('alert', !away && needToilet() && ROOM !== 'bath');
+  roomBtn('room').classList.toggle('alert', !away && LF.poops > 0 && ROOM !== 'room');
+  roomBtn('kitchen').classList.toggle('alert', !away && (n.food < 25 || LF.sick > 0) && ROOM !== 'kitchen');
+  pooEls.forEach((p, i) => { p.style.display = i < LF.poops && ROOM === 'room' && !away ? '' : 'none'; });
+  sickT.setAttribute('opacity', LF.sick ? (LF.sick === 2 ? .38 : .22) : 0);
+  thermoEl.style.display = LF.sick ? '' : 'none';
+  const dop = (clamp((45 - n.clean) / 45, 0, 1) * .9).toFixed(2);
+  dirtH.setAttribute('opacity', dop); dirtB.setAttribute('opacity', dop);
+  renderOverlay();
+  const k = ROOM + '|' + JSON.stringify(LF.inv) + '|' + needToilet();
+  if (k !== trayKey){ trayKey = k; renderTray(); }
+  if (!shopEl.hidden) shopCoins.textContent = LF.coins;
+  if (!lifeSheetEl.hidden) renderLifeSheet();
+}
+function setRoom(r){
+  if (!['room', 'kitchen', 'bath'].includes(r)) return;
+  ROOM = r; stage.dataset.room = r;
+  roomsEl.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  applyWear(); trayKey = ''; renderLife();
+  if (r === 'kitchen' && S.started && LF.n.food < 50 && !LF.sleep) say('Ура, кухня! 😋');
+}
+roomsEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  audioInit(); buzz('sel');
+  if (b.id === 'shopBtn'){ openShop(); return; }
+  setRoom(b.dataset.r);
+});
+function trayBtn(e, cnt, label, fn, glow){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tbtn' + (glow ? ' glow' : '');
+  b.setAttribute('aria-label', label + (cnt != null ? ': ' + cnt : ''));
+  b.textContent = e;
+  if (cnt != null){ const i = document.createElement('i'); i.textContent = cnt; b.appendChild(i); }
+  b.addEventListener('click', ev => { ev.stopPropagation(); audioInit(); firstTouch(true); fn(b); });
+  tray.appendChild(b);
+  return b;
+}
+function renderTray(){
+  tray.textContent = '';
+  if (ROOM === 'kitchen'){
+    const items = SHOP.filter(it => it.tab !== 'bath' && LF.inv[it.id] > 0);
+    if (!items.length){ const p = document.createElement('span'); p.className = 'tray-empty'; p.textContent = 'Холодильник пуст →'; tray.appendChild(p); }
+    items.forEach(it => trayBtn(it.e, LF.inv[it.id], it.name, b => useItem(it.id, b)));
+    trayBtn('🛒', null, 'Магазин', () => openShop('food'));
+  } else if (ROOM === 'bath'){
+    trayBtn('🚿', LF.inv.soap || 0, 'Помыть (мыло)', shower);
+    trayBtn('🚽', null, 'Туалет', toilet, needToilet());
+    trayBtn('🛒', null, 'Магазин', () => openShop('bath'));
+  }
+}
+
+/* ---------- еда, душ, туалет, сон, уборка ---------- */
+function useItem(id, btn){
+  const it = SHOP.find(x => x.id === id);
+  if (!it || !(LF.inv[id] > 0) || lifeAway()) return;
+  if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
+  if (it.from && stIdx(stageOf().k) < stIdx(it.from)){ say('Мне такое рано 🙅'); return; }
+  if (it.eff && it.eff.food && LF.n.food >= 96){ say('Не лезет больше 🙅'); return; }
+  if (S.flights.length >= 3) return;
+  LF.inv[id]--;
+  const r = (btn || seedBtn).getBoundingClientRect(), p = toHam(toSvg(r.left + r.width / 2, r.top + r.height / 2));
+  const n = el('text', { 'font-size':30, 'text-anchor':'middle', 'dominant-baseline':'central' }, fx); n.textContent = it.e;
+  S.flights.push({ n, x0:p.x, y0:p.y, t:0, dur:.55, done:now => eatItem(it, now) });
+  S.lastAct = clock(); SFX.toss(); lifeChanged();
+}
+function eatItem(it, now){
+  const n = LF.n, e = it.eff || {};
+  if (e.food && n.food + e.food > 105) LF.fat = Math.min(100, LF.fat + 3);
+  for (const k in e) n[k] = clamp(n[k] + e[k], 0, 100);
+  if (it.fat) LF.fat = Math.min(100, LF.fat + it.fat);
+  if (it.toilet && !LF.poopAt) LF.poopAt = lifeNow() + 2.5 * H_MS;
+  S.chewUntil = now + 1100; S.lastAct = now; SFX.crunch(); SP.chL.v += 1.5; SP.chR.v += 1.5; buzz('light');
+  for (let i = 0; i < 4; i++) spawn('spark', 200 + rnd(-50, 50), 250 + rnd(-20, 20), { vy:rnd(-90, -40), vx:rnd(-30, 30), life:.8, vr:160 });
+  if (it.cure && LF.sick){
+    if (LF.sick === 1 && Math.random() < it.cure){ LF.sick = 0; setTimeout(() => { say('Мне лучше! 💪'); SFX.chime(); }, 900); }
+    else if (LF.sick === 2) setTimeout(() => toast('Не помогает — нужен врач 🩺 (Магазин → Аптека)', 3600), 900);
+    else setTimeout(() => say('Чуть полегчало…'), 900);
+  } else if (it.id === 'boost') setTimeout(() => say('Бодрячок! ⚡ Но живот болит…'), 700);
+  else if (e.food) setTimeout(() => say(pick(['Ням-ням!', 'Вкуснотища 😋', 'Спасибо!'])), 700);
+  lifeChanged();
+}
+function shower(){
+  if (lifeAway()) return;
+  if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
+  const now = clock(); if (S.washUntil > now) return;
+  S.washSoap = LF.inv.soap > 0; if (S.washSoap) LF.inv.soap--;
+  S.washUntil = now + 2600; S.washAcc = 0; S.carry = null;
+  setTrans('wash', 2600, now); hiss({ ff:3000, ft:'bandpass', t:2.4, vol:.07, a:.2 });
+  lifeChanged();
+}
+function toilet(){
+  if (lifeAway() || !doorEl.hidden) return;
+  if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
+  if (!LF.poopAt || lifeNow() < LF.poopAt - H_MS){ say(pick(['Не хочу пока 🙅', 'Я не хочу!'])); return; }
+  doorEl.hidden = false; S.doorUntil = clock() + 2800; S.carry = null;
+  SFX.pat();
+}
+function lifeFrame(dt, now){
+  if (S.washUntil){
+    if (now < S.washUntil){
+      S.washAcc += dt;
+      while (S.washAcc > .05){
+        S.washAcc -= .05;
+        spawn('drop', rnd(90, 310), rnd(-50, 10), { vy:rnd(420, 560), vx:rnd(-20, 20), life:.75, s:.8 });
+        if (S.washSoap && Math.random() < .5) spawn('dot', 200 + rnd(-115, 115), rnd(110, 430), { r:rnd(5, 11), color:'#FFFFFF', stroke:'#BFE6FF', vy:rnd(-40, -10), vx:rnd(-20, 20), life:1.1 });
+      }
+    } else {
+      S.washUntil = 0;
+      LF.n.clean = S.washSoap ? 100 : Math.min(100, LF.n.clean + 30); LF.n.fun = Math.min(100, LF.n.fun + 5);
+      say(S.washSoap ? 'Чистенький ✨' : 'Без мыла не отмылся до конца 🧼');
+      for (let i = 0; i < 6; i++) spawn('spark', 200 + rnd(-110, 110), rnd(120, 420), { vy:rnd(-60, -20), life:.9, vr:200 });
+      lifeChanged();
+    }
+  }
+  if (S.doorUntil && now > S.doorUntil){
+    S.doorUntil = 0; doorEl.hidden = true;
+    LF.poopAt = 0; LF.n.fun = Math.min(100, LF.n.fun + 6);
+    hiss({ ff:900, ff2:300, t:1.1, vol:.14, a:.05 }); say('Фух, полегчало 😌'); SP.bounce.v -= 120;
+    lifeChanged();
+  }
+}
+function tapPoop(){
+  if (ROOM !== 'room' || !LF.poops) return false;
+  const p = fromHam(P.downX, P.downY);
+  for (let i = 0; i < LF.poops; i++){
+    const [x, y] = POO_AT[i];
+    if (Math.hypot(p.x - x, p.y - (y - 12)) < 36){
+      LF.poops--;
+      const h = toHam({ x, y:y - 14 });
+      for (let j = 0; j < 7; j++) spawn('spark', h.x + rnd(-20, 20), h.y + rnd(-14, 10), { vy:rnd(-90, -40), vx:rnd(-40, 40), life:.8, vr:200 });
+      SFX.chime(); buzz('ok'); say(pick(['Спасибо! 😅', 'Ой, неловко…', 'Чистота!']));
+      LF.n.clean = Math.min(100, LF.n.clean + 5); lifeChanged();
+      return true;
+    }
+  }
+  return false;
+}
+function lamp(){
+  if (lifeAway()) return;
+  audioInit(); firstTouch(true);
+  if (LF.sleep){ lifeWake(true); return; }
+  if (LF.n.energy > 85){ say(pick(['Не хочу спать!', 'Я бодрый! 💪'])); return; }
+  LF.sleep = lifeNow(); LF.auto = false; S.trans = null; S.carry = null;
+  enterMood('sleep', clock()); SFX.yawn(); buzz('sel');
+  lifeChanged();
+}
+function lifeWake(byUser){
+  if (!LF.sleep) return;
+  const early = LF.n.energy < 60, now = clock();
+  LF.sleep = 0;
+  if (byUser && early){ LF.n.fun = Math.max(0, LF.n.fun - 5); setTrans('grumpy', 3200, now); }
+  else { enterMood(baseMood(), now); say('Доброе утро! ☀️'); }
+  lifeChanged();
+}
+lampBtn.addEventListener('click', lamp);
+
+/* ---------- больница, дача, хардкор ---------- */
+const leftTxt = ms => { const m = Math.max(1, Math.ceil(ms / 6e4)), h = Math.floor(m / 60); return h ? `${h} ч ${m % 60} мин` : `${m} мин`; };
+function ovCard(e, title, text, btnText, fn, disabled){
+  ovEl.textContent = '';
+  const c = document.createElement('div'); c.className = 'lo-card';
+  const a = document.createElement('div'); a.className = 'lo-e'; a.textContent = e;
+  const h = document.createElement('h3'); h.textContent = title;
+  const p = document.createElement('p'); p.textContent = text;
+  c.append(a, h, p);
+  if (btnText){ const b = document.createElement('button'); b.type = 'button'; b.className = 'big-btn'; b.textContent = btnText; b.disabled = !!disabled; if (disabled) b.style.opacity = .5; b.addEventListener('click', fn); c.appendChild(b); }
+  ovEl.appendChild(c);
+}
+function renderOverlay(){
+  const now = lifeNow();
+  const k = LF.dead ? 'dead' : LF.hosp ? 'hosp:' + Math.ceil((LF.hosp - now) / 6e4) + ':' + (LF.coins >= HOSP_OUT) : LF.vac ? 'vac:' + Math.ceil((LF.vac - now) / 6e4) : '';
+  if (k === ovKey) return; ovKey = k;
+  if (!k){ ovEl.hidden = true; return; }
+  ovEl.hidden = false;
+  if (LF.dead) ovCard('🪦', `${LF.dead.name} прожил ${LF.dead.days} ${plural(LF.dead.days, 'день', 'дня', 'дней')}`,
+    'В хардкоре без ухода хомяк умирает по-настоящему. Семки и покупки остались у тебя.', 'Новый малыш 🐣', () => openBirth());
+  else if (LF.hosp) ovCard('🏥', `${LF.name} в больнице`, `Без ухода он сильно заболел. Вернётся через ${leftTxt(LF.hosp - now)}.`,
+    `Забрать сейчас · ${HOSP_OUT} 🌻`, hospOut, LF.coins < HOSP_OUT);
+  else ovCard('🏡', `${LF.name} отдыхает на даче`, `Шкалы не падают. Вернётся через ${leftTxt(LF.vac - now)}.`, 'Забрать домой', vacBack);
+}
+function hospOut(){
+  if (LF.coins < HOSP_OUT){ toast(`Нужно ${HOSP_OUT} 🌻`, 2000); return; }
+  LF.coins -= HOSP_OUT; discharge(); LF.t = lifeNow(); ovKey = null;
+  toast(`${LF.name} дома! Корми и укладывай спать 🙂`, 3000); SFX.chime(); lifeChanged();
+}
+function goVac(days){
+  if (lifeAway()) return;
+  LF.vac = lifeNow() + days * D_MS; LF.sleep = 0; ovKey = null;
+  lifeSheetEl.hidden = true; toast(`${LF.name} уехал на дачу 🏡`, 2600); lifeChanged();
+}
+function vacBack(){ LF.vac = 0; LF.t = lifeNow(); ovKey = null; toast('С возвращением! 🏠', 2200); SFX.squeak(1.1, 2); lifeChanged(); }
+
+/* ---------- магазин ---------- */
+let shopTab = 'food';
+const EFF_NAME = { food:'сытость', energy:'энергия', clean:'чистота', fun:'настроение', health:'здоровье' };
+function effText(it){
+  const p = [];
+  for (const k in (it.eff || {})) p.push(`${EFF_NAME[k]} ${it.eff[k] > 0 ? '+' : '−'}${Math.abs(it.eff[k])}`);
+  if (it.cure) p.push(it.cure >= 1 ? 'лечит простуду' : 'может вылечить');
+  if (it.pack) p.push(`на ${it.pack} раз`);
+  return p.join(', ');
+}
+function shopCard(e, name, sub, price, have, locked, fn){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'wcard' + (locked ? ' locked' : '');
+  const a = document.createElement('span'); a.className = 'we'; a.textContent = e;
+  const nm = document.createElement('span'); nm.className = 'wn'; nm.textContent = name;
+  const ws = document.createElement('span'); ws.className = 'ws'; ws.textContent = sub;
+  const pr = document.createElement('span'); pr.className = 'wp'; pr.textContent = price + ' 🌻';
+  b.append(a, nm, ws, pr);
+  if (have != null){ const hv = document.createElement('span'); hv.className = 'wh'; hv.textContent = 'есть: ' + have; b.appendChild(hv); }
+  b.addEventListener('click', fn); shopItems.appendChild(b);
+}
+function renderShop(){
+  shopCoins.textContent = LF.coins;
+  $('#shopTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
+  shopItems.textContent = '';
+  SHOP.filter(it => it.tab === shopTab).forEach(it => {
+    const locked = !!it.from && stIdx(stageOf().k) < stIdx(it.from);
+    shopCard(it.e, it.name, locked ? `с возраста «${STAGES[stIdx(it.from)].name}»` : effText(it), it.price, LF.inv[it.id] || 0, locked, () => buy(it));
+  });
+  if (shopTab === 'med') shopCard('🩺', 'Врач', 'вылечит всё, здоровье +40', DOCTOR, null, false, doctor);
+}
+function buy(it){
+  if (it.from && stIdx(stageOf().k) < stIdx(it.from)){ toast(`🔒 Только с возраста «${STAGES[stIdx(it.from)].name}»`, 2400); return; }
+  if (LF.coins < it.price){ toast(`Не хватает семок: нужно ${it.price} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
+  LF.coins -= it.price; LF.inv[it.id] = (LF.inv[it.id] || 0) + (it.pack || 1);
+  SFX.chime(); buzz('ok'); lifeChanged(); renderShop();
+  toast(`${it.e} ${it.name} — ${ROOM === (it.tab === 'bath' ? 'bath' : 'kitchen') ? 'уже под рукой' : it.tab === 'bath' ? 'лежит в ванной' : 'лежит на кухне'}`, 1800);
+}
+function doctor(){
+  if (!LF.sick && LF.n.health >= 90){ toast('Он здоров 💪 Врач не нужен', 2400); return; }
+  if (LF.coins < DOCTOR){ toast(`Врач стоит ${DOCTOR} 🌻 — не хватает`, 2600); return; }
+  LF.coins -= DOCTOR; LF.sick = 0; LF.n.health = Math.min(100, LF.n.health + 40);
+  SFX.fanfare(); toast('Врач приехал и всё вылечил 🩺', 2800); shopEl.hidden = true; lifeChanged();
+}
+function openShop(t){ if (t) shopTab = t; renderShop(); shopEl.hidden = false; }
+$('#shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shopTab = b.dataset.t; renderShop(); });
+$('#shopClose').addEventListener('click', () => { shopEl.hidden = true; });
+shopEl.addEventListener('click', e => { if (e.target === shopEl) shopEl.hidden = true; });
+$('#coinsBtn').addEventListener('click', () => { audioInit(); openShop(); });
+
+/* ---------- «Как он?» ---------- */
+function renderLifeSheet(){
+  const st = stageOf(), d = ageDays(), nx = STAGES[stIdx(st.k) + 1];
+  let t = `${LF.name}: ${st.e} ${st.name}, ${d + 1}-й день жизни.`;
+  t += nx ? ` До возраста «${nx.name}» ещё ${nx.from - d} ${plural(nx.from - d, 'день', 'дня', 'дней')} ухода.` : ' Совсем взрослый!';
+  if (LF.hard) t += ' 💀 Хардкор.';
+  $('#lifeAge').textContent = t;
+  const rows = $('#lifeRows'); rows.textContent = '';
+  NEEDS.forEach(nd => {
+    const v = Math.round(LF.n[nd.k]);
+    const r = document.createElement('div'); r.className = 'lrow' + (v < 25 ? ' low' : v < 50 ? ' mid' : '');
+    const a = document.createElement('span'); a.textContent = `${nd.e} ${nd.name}`;
+    const b = document.createElement('b'); const u = document.createElement('u'); u.style.width = v + '%'; b.appendChild(u);
+    const em = document.createElement('em'); em.textContent = v;
+    r.append(a, b, em); rows.appendChild(r);
+  });
+  const txt = (a, b) => { const r = document.createElement('div'); r.className = 'lrow txt'; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; r.append(x, y); rows.appendChild(r); };
+  txt('⚖️ Вес', LF.fat > 60 ? 'толстячок — меньше пиццы' : LF.fat > 25 ? 'пузико' : 'в форме');
+  txt('🤒 Болезнь', LF.sick === 2 ? 'сильно болеет — нужен врач 🩺' : LF.sick ? 'простыл — 💊 или 🍵' : 'здоров');
+  txt('🚽 Туалет', LF.poops ? `кучки на полу: ${LF.poops} — убери в комнате` : needToilet() ? 'хочет — отнеси в ванную' : 'всё ок');
+  $('#vacBtns').querySelectorAll('button').forEach(b => { b.disabled = lifeAway(); });
+  const g = $('#graves'), list = (LF.graves || []).slice(-5).reverse();
+  g.hidden = !list.length; g.textContent = '';
+  if (list.length){ const h = document.createElement('li'); h.innerHTML = '<b>Зал славы 🪦</b>'; g.appendChild(h); }
+  list.forEach(x => { const li = document.createElement('li'); li.textContent = `${x.name} — ${x.days} ${plural(x.days, 'день', 'дня', 'дней')}`; g.appendChild(li); });
+}
+function openLifeSheet(){ renderLifeSheet(); lifeSheetEl.hidden = false; }
+$('#needsBtn').addEventListener('click', () => { audioInit(); openLifeSheet(); });
+$('#lifeClose').addEventListener('click', () => { lifeSheetEl.hidden = true; });
+lifeSheetEl.addEventListener('click', e => { if (e.target === lifeSheetEl) lifeSheetEl.hidden = true; });
+$('#vacBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) goVac(+b.dataset.d); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ shopEl.hidden = true; lifeSheetEl.hidden = true; } });
+
+/* ---------- рождение ---------- */
+function maybeBirth(){
+  if (LF.named || LIFE.birthShown) return;
+  if (!welEl.hidden){ LIFE.birthLater = true; return; }
+  openBirth();
+}
+function openBirth(){
+  LIFE.birthShown = true;
+  birthName.value = LF.dead || LF.name === 'Хамстер' ? 'Хамстер' : LF.name;
+  birthHard.checked = !!LF.hard; birthMsg.textContent = '';
+  birthEl.hidden = false;
+}
+birthForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = cleanNick(birthName.value) || 'Хамстер';
+  if (v.length < 2){ birthMsg.textContent = 'Имя — от 2 до 16 букв.'; return; }
+  if (badName(v)){ birthMsg.textContent = 'Такое имя не подойдёт, придумай другое 🙂'; return; }
+  birthName.blur();
+  if (LF.dead){
+    LF = newLife('baby', { coins:LF.coins, inv:LF.inv, graves:LF.graves, gen:LF.gen, ver:LF.ver });
+    LIFE.lastStage = 'baby'; ovKey = null; trayKey = '';
+  }
+  LF.name = v.slice(0, 16); LF.hard = birthHard.checked; LF.named = true; LF.born = LF.t = lifeNow();
+  birthEl.hidden = true; LIFE.birthShown = false; AGE.snap = true;
+  audioInit(); SFX.squeak(1.45, 3); buzz('ok');
+  lifeChanged();
+  setTimeout(() => say('Пи-пи! 🍼'), 400);
+  setTimeout(() => toast('Покорми его на кухне 🍳 и не забывай укладывать спать 💡', 3600), 1500);
+  if (LIFE.welcomeLater){ LIFE.welcomeLater = false; setTimeout(openWelcome, 900); }
+});
+
+/* ---------- база: таблица hamster_life ---------- */
+function adopt(state, ver){
+  LF = Object.assign(newLife('adult'), state);
+  LF.n = Object.assign({ food:80, energy:80, clean:80, fun:80, health:100 }, state.n || {});
+  LF.inv = Object.assign({}, state.inv || {});
+  LF.ver = ver; LIFE.fresh = false; AGE.snap = true; LIFE.lastStage = stageOf().k; trayKey = ''; ovKey = null;
+  store.set(LKEY, LF);
+  if (LF.named && !birthEl.hidden){ birthEl.hidden = true; LIFE.birthShown = false; }
+  lifeTick();
+}
+function lifePut(keep){
+  if (!dbOn() || !LIFE.synced) return Promise.resolve(null);
+  if (LIFE.busy){ LIFE.again = true; return Promise.resolve('busy'); }
+  LIFE.busy = true; LIFE.dirty = false;
+  const sentCoins = LF.coins, sentAge = LF.age;
+  return dbCall('hamster_life_put', { p_device:ME.id, p_secret:ME.secret, p_state:LF, p_ver:LF.ver || 0 }, keep).then(r => {
+    if (!r) return;
+    if (r.status === 'ok'){
+      LF.ver = r.ver;
+      if (typeof r.coins === 'number' && r.coins < sentCoins) LF.coins = Math.max(0, LF.coins - (sentCoins - r.coins));
+      if (typeof r.age === 'number' && r.age < sentAge) LF.age = Math.max(0, LF.age - (sentAge - r.age));
+      store.set(LKEY, LF); renderLife();
+    } else if (r.status === 'conflict' && r.state) adopt(r.state, r.ver);
+    else LIFE.dirty = true;
+  }).catch(() => { LIFE.dirty = true; })
+    .finally(() => { LIFE.busy = false; if (LIFE.again){ LIFE.again = false; setTimeout(lifePut, 1500); } });
+}
+function lifeLoad(){
+  if (!dbOn()) return;
+  const t0 = Date.now();
+  dbCall('hamster_life_get', { p_device:ME.id, p_secret:ME.secret }).then(r => {
+    if (!r) return;
+    if (typeof r.now === 'number'){ const off = r.now - (t0 + Date.now()) / 2; if (Math.abs(off - LIFE.off) > 3000) LIFE.off = off; }
+    if (r.status === 'no_player'){ setTimeout(lifeLoad, 5000); return; }
+    if (r.status !== 'ok' && r.status !== 'none') return;
+    LIFE.synced = true;
+    if (r.status === 'ok' && r.state && r.state.n){
+      const keepLocal = !LIFE.fresh && (LF.ver || 0) === r.ver && (LF.t || 0) >= (r.state.t || 0);
+      if (keepLocal) lifePut(); else adopt(r.state, r.ver);
+    } else {
+      if (LIFE.fresh && !LF.named && veteran()){ LF = newLife('adult', { inv:LF.inv }); AGE.snap = true; LIFE.lastStage = 'adult'; }
+      LF.ver = 0; lifePut();
+    }
+    LIFE.fresh = false;
+    maybeBirth();
+  }).catch(() => maybeBirth());
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ LIFE.hiddenAt = Date.now(); store.set(LKEY, LF); if (LIFE.dirty) lifePut(true); }
+  else { lifeTick(); if (dbOn() && LIFE.synced && Date.now() - LIFE.hiddenAt > 60000) lifeLoad(); }
+});
+(() => {
+  let d = '';
+  for (let x = -600; x <= 1000; x += 40) d += `M${x} 236 V440 `;
+  for (let y = 276; y < 440; y += 40) d += `M-600 ${y} H1000 `;
+  el('path', { d }, G('kTiles'));
+  let b = '';
+  for (let x = -600; x <= 1000; x += 44) b += `M${x} -400 V440 `;
+  for (let y = -400; y < 440; y += 44) b += `M-600 ${y} H1000 `;
+  el('path', { d:b }, G('bTiles'));
+})();
+
 /* ---------- старт ---------- */
 faceTargets('neutral');
 for (const k in F.tgt) F.cur[k] = F.tgt[k];
 setEyeType(eyes.L, 'open'); setEyeType(eyes.R, 'open'); setMouth('smirk');
 if (mainCount() === MAIN && !store.get('hamster.crownGiven', false)){ store.set('hamster.crownGiven', true); if (!W.head) W.head = 'crown'; store.set('hamster.wear', W); }
 renderChips(); renderSound(); renderPets(); renderQuest(); renderGift();
+LIFE.lastStage = stageOf().k; lifeTick(); setRoom('room');
+if (!dbOn() && !LF.named) setTimeout(maybeBirth, 400);
+if (dbOn()) setTimeout(() => { if (!LIFE.synced) maybeBirth(); }, 7000);
 checkNewItems(true);
 setInterval(() => { if (PST.unsent > 0) saveProgress(true); }, 20000);
 setInterval(() => {
@@ -2477,6 +3343,15 @@ window.hamster = {
   wear:{ set:id => wearToggle(id), bg:id => setBg(id), state:() => Object.assign({}, W) },
   pets:() => PST.total, quest:() => ({ list:questsFor(DAY.date).map(q => q.k), day:DAY, streak:streakNow() }),
   isNY:() => isNY(), extras:() => extrasOf(), ny:{ list:() => [...NY], give:k => { NY.add(k); store.set('hamster.ny', [...NY]); renderChips(); } },
+  life:{
+    state:() => ({ stage:stageOf().k, age:ageDays(), n:Object.assign({}, LF.n), coins:LF.coins, inv:Object.assign({}, LF.inv), sick:LF.sick, sleep:!!LF.sleep,
+                   poopAt:LF.poopAt, poops:LF.poops, hosp:LF.hosp, vac:LF.vac, dead:!!LF.dead, fat:+LF.fat.toFixed(1), scale:+AGE.cur.toFixed(3), room:ROOM,
+                   named:!!LF.named, hard:!!LF.hard, name:LF.name, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
+    skip(ms){ LIFE.skip += ms; lifeTick(); },
+    set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
+    grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
+    room:r => setRoom(r), now:() => lifeNow(), ageT:t => { LF.t = t; }
+  },
   closeBoard:() => closeBoard(), tgInit:app => tgInit(app), tgName:() => tgName(), tg:() => ({ on:TG.on, chat:TG.chat, user:TG.user && TG.user.first_name }), setOthers:n => { S.boardOthers = n; S.boardOpenAt = clock() - 2000; }
 };
 })();
