@@ -44,11 +44,18 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-text-size-adjust:100%}
   body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
+  /* Telegram во весь экран: сверху чёлка и кнопки Telegram (Закрыть, ⋯) поверх игры — отступаем на их высоту (переменные ставит telegram-web-app.js) */
+  :root{--tg-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+    --tg-bot:calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px))}
   .app{width:100%;max-width:460px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:10px;
-    padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+    padding:max(12px,env(safe-area-inset-top),calc(var(--tg-top) + 4px)) max(16px,env(safe-area-inset-right),var(--tg-safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom),var(--tg-bot)) max(16px,env(safe-area-inset-left),var(--tg-safe-area-inset-left,0px))}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px}
   h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:.2px}
-  .now{margin-top:3px;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now{margin-top:3px;font-size:14px;line-height:18px;height:18px;overflow:hidden;white-space:nowrap;color:var(--muted)}
+  /* шапка всегда в одну строку: не влезает — показываем меньше (уровень data-lv ставит fitNow) */
+  .now[data-lv="1"] .sep,.now[data-lv="2"] .sep,.now[data-lv="1"] #ageNow .nt,.now[data-lv="2"] .nt{display:none}
+  .now[data-lv="1"] #ageNow,.now[data-lv="2"] #ageNow{margin-right:6px}
+  .now span,.now b{white-space:nowrap}
   .now b{color:var(--ink);font-weight:700}
   .btns{display:flex;gap:8px;flex:none}
   .icon-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -93,7 +100,8 @@
   .coll-head{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:0 2px 8px;white-space:nowrap}
   .coll-head b{color:var(--ink);font-size:15px}
   .coll-head .sp{flex:1}
-  .link-btn{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px;touch-action:manipulation}
+  .link-btn{position:relative;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px;touch-action:manipulation}
+  .link-btn::after{content:'';position:absolute;left:-8px;right:-8px;top:-10px;bottom:-10px}   /* зона касания ≥ 44 px, не меняя раскладку */
   .chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
   .chip{aspect-ratio:1;width:100%;max-width:46px;justify-self:center;border-radius:50%;border:1px solid var(--line);background:var(--chip);font-size:18px;line-height:1;
     display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:var(--muted);font-family:inherit;font-weight:800}
@@ -105,8 +113,8 @@
   [hidden]{display:none !important}
   .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,12,6,.5);display:flex;align-items:flex-end;justify-content:center;
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-  .sheet-card{width:100%;max-width:460px;max-height:86vh;max-height:86dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+  .sheet-card{width:100%;max-width:460px;max-height:92vh;max-height:min(92dvh,calc(100dvh - var(--tg-top) - 10px));overflow:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom),var(--tg-bot));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
   @media (min-width:600px){ .sheet{align-items:center;padding:24px} .sheet-card{border-radius:24px} }
   .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
   .sheet-head h2{margin:0;font-size:21px}
@@ -195,15 +203,16 @@
   .rooms button.alert::after{content:'!';position:absolute;top:-6px;right:-3px;width:19px;height:19px;border-radius:50%;background:#E2452F;color:#fff;font-size:12px;font-weight:900;
     display:grid;place-items:center;animation:needPulse 1s ease-in-out infinite}
   #lampBtn{bottom:132px}
-  #tray{position:absolute;left:12px;right:80px;bottom:12px;display:flex;align-items:flex-end;gap:10px;overflow-x:auto;z-index:3;padding:8px 6px 4px 2px;scrollbar-width:none;touch-action:pan-x}
+  #tray{position:absolute;left:12px;right:84px;bottom:12px;display:flex;align-items:flex-end;gap:10px;overflow-x:auto;z-index:3;padding:8px 6px 4px 2px;scrollbar-width:none;touch-action:pan-x}
   #tray::-webkit-scrollbar{display:none}
+  #tray.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
   .tbtn{flex:none;position:relative;width:52px;height:52px;border-radius:16px;border:2px solid #2B1D14;background:#FFF3DC;font-size:26px;line-height:1;display:grid;place-items:center;
     cursor:pointer;box-shadow:0 3px 0 #2B1D14;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
   .tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2B1D14}
   .tbtn i{position:absolute;right:-7px;top:-8px;min-width:21px;height:21px;border-radius:11px;background:#2B1D14;color:#FFF7EE;font-style:normal;font-size:12px;font-weight:800;
     display:grid;place-items:center;padding:0 5px}
   .tbtn.glow{background:#FFE08A;animation:wiggle 1.4s ease-in-out infinite}
-  .tray-empty{flex:none;align-self:center;background:rgba(255,253,249,.94);color:#2B1D14;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+  .tray-empty{flex:0 1 auto;min-width:0;align-self:center;background:rgba(255,253,249,.94);color:#2B1D14;border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.25;font-weight:700;white-space:normal}
   .stage[data-room="kitchen"] #phoneBtn,.stage[data-room="bath"] #phoneBtn,.stage[data-room="kitchen"] #wardBtn,.stage[data-room="kitchen"] #gameBtn,.stage[data-room="kitchen"] #lampBtn,
   .stage[data-room="bath"] #wardBtn,.stage[data-room="bath"] #gameBtn,.stage[data-room="bath"] #lampBtn,.stage[data-room="room"] #tray{display:none}
   .stage.gaming #tray{display:none}
@@ -268,21 +277,25 @@
   .lo-bar u{display:block;height:100%;background:#2E9E5E;border-radius:5px}
   .city-grid .wcard .ws{min-height:2.4em}
   /* подсказки поверх окон магазина, города и гардероба (раньше прятались под ними) */
-  #toast{position:fixed;top:max(14px,env(safe-area-inset-top));z-index:40}
+  #toast{position:fixed;top:auto;bottom:var(--toast-b,72px);transform:translate(-50%,8px);z-index:40;max-width:min(calc(100% - 28px),440px)}
+  #toast.on{transform:translate(-50%,0)}
   .stage.hatching .stage-btn,.stage.hatching #seedBtn,.stage.hatching #tray,.stage.hatching #hint{display:none}
 
   /* места в городе: хомяк виден, сверху — полоска с временем и «Домой» */
-  #tripBar{position:absolute;left:10px;right:10px;top:10px;z-index:4;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-  #tripBar .tb-top,#tripBar .tb-row{display:flex;align-items:center;gap:8px;pointer-events:auto}
-  #tripBar .tb-top{background:rgba(255,253,249,.95);color:#2B1D14;border:2px solid #2B1D14;border-radius:16px;padding:6px 6px 6px 12px;font-weight:800;font-size:14px}
-  #tripTxt{flex:1;min-width:0;line-height:1.25}
-  #tripTxt .tb-bar{display:block;height:6px;border-radius:3px;background:rgba(43,29,20,.15);overflow:hidden;margin-top:4px}
-  #tripTxt .tb-bar u{display:block;height:100%;background:#2E9E5E;border-radius:3px}
-  #tripBar button{flex:none;height:36px;border-radius:12px;border:2px solid #2B1D14;background:#FFF3DC;color:#2B1D14;font:inherit;font-weight:800;font-size:13.5px;padding:0 10px;
+  #tripBar{position:absolute;left:8px;right:8px;top:6px;z-index:4;display:flex;flex-direction:column;gap:2px;pointer-events:auto;background:rgba(255,253,249,.95);border:2px solid #2B1D14;border-radius:14px;padding:3px 6px 3px 10px}
+  #tripBar .tb-top,#tripBar .tb-row{display:flex;align-items:center;gap:6px;pointer-events:auto}
+  #tripBar .tb-top{color:#2B1D14;padding:0;font-weight:800;font-size:13.5px}
+  #tripTxt{flex:1;min-width:0;line-height:18px}
+  #tripTxt .tb-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tripTxt .tb-bar{display:block;height:4px;border-radius:2px;background:rgba(43,29,20,.15);overflow:hidden;margin-top:2px}
+  #tripTxt .tb-bar u{display:block;height:100%;background:#2E9E5E;border-radius:2px}
+  #tripBar button{flex:none;height:30px;border-radius:11px;border:2px solid #2B1D14;background:#FFF3DC;color:#2B1D14;font:inherit;font-weight:800;font-size:12.5px;padding:0 9px;white-space:nowrap;
     cursor:pointer;box-shadow:0 2px 0 #2B1D14;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #tripBar button:disabled{opacity:.45;cursor:default}
-  #tripBar .tb-row{justify-content:center;flex-wrap:wrap}
-  #tripBar .tb-hint{background:rgba(255,253,249,.92);color:#2B1D14;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
+  #tripBar .tb-row button{height:28px;font-size:12px;padding:0 8px;border-radius:9px}
+  #tripBar .tb-row{justify-content:flex-start;flex-wrap:nowrap;min-width:0}
+  #tripBar .tb-row:empty{display:none}
+  #tripBar .tb-hint{flex:1 1 auto;min-width:0;color:#5A4636;padding:0;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
   .stage.trip .stage-btn,.stage.trip #seedBtn,.stage.trip #tray,.stage.trip #hint{display:none}
   .stage.trip.yard #lampBtn,.stage.trip.yard #tray{display:grid}
   .stage.trip.yard #tray{display:flex}
@@ -302,14 +315,17 @@
   .stage.trip #gfBubble,.stage.trip.meet #bubble{top:74px;max-width:34%;font-size:14px;padding:5px 10px}
   .stage.trip.meet #bubble{right:6px}
   .stage.trip #gfBubble{left:6px}
-  .stage.trip.meet #tripBar .tb-top{padding:4px 5px 4px 10px;font-size:13px}
-  .stage.trip.meet #tripBar button{height:32px}
   .hl-bonus,.hl-pause{margin:6px 2px 0;font-size:13px;line-height:1.35;text-align:center;color:var(--muted)}
   .hl-bonus.on{color:#1F7A3E;font-weight:800}
   .hl-pause{font-weight:700;color:var(--ink)}
   .stage.meet #bubble{left:auto;right:8px;top:84px;max-width:46%;transform:translate(0,-6px) scale(.96)}
   .stage.meet #bubble.on{transform:none}
   .stage.meet #hint{display:none}
+  /* на поездке пузыри хомяка и девушки лежат ниже полоски #tripBar (её высоту пишет renderTripBar в --tb-b), подсказка — ниже пузыря */
+  .stage.trip #bubble,.stage.trip.meet #bubble,.stage.trip #gfBubble,.stage.trip.meet #gfBubble{top:calc(var(--tb-b,74px) + 8px)}
+  .stage.trip #bubble{width:max-content;max-width:calc(100% - 20px)}
+  .stage.trip.meet #bubble{width:auto}
+  .stage.trip.meet #bubble{max-width:34%}
   .hl-card,.hl-match{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:var(--bg);border-radius:18px;padding:12px 12px 10px}
   .hl-pic{line-height:0}
   .hl-name{font-weight:800;font-size:21px}
@@ -351,9 +367,9 @@
 <body>
 <main class="app">
   <header>
-    <div style="min-width:0">
+    <div style="min-width:0;flex:1 1 0">
       <h1 id="hamName">Хамстер</h1>
-      <div class="now"><span id="ageNow">🧥 Взрослый</span> · <b id="nowMood">😏 Спокойный</b></div>
+      <div class="now" id="nowLine" data-lv="0"><span id="ageNow"><span class="ne">🧥</span><span class="nt"> Взрослый</span></span><span class="sep"> · </span><b id="nowMood"><span class="ne">😏</span><span class="nt"> Спокойный</span></b></div>
     </div>
     <div class="btns">
       <button class="icon-btn qual-btn" id="collBtn" type="button" aria-label="Качества и задание дня"><span class="qe">🏅</span><span class="qb" id="countMini">0</span></button>
@@ -556,6 +572,7 @@
       <button type="button" data-t="med" role="tab">Аптека</button>
       <button type="button" data-t="bath" role="tab">Ванная</button>
       <button type="button" data-t="wear" role="tab">Одежда</button>
+      <button type="button" data-t="home" role="tab">Дом</button>
     </div>
     <div class="ward-grid shop-grid" id="shopItems"></div>
   </div>
@@ -998,6 +1015,8 @@ svg.innerHTML = `
   <path d="M84 536 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0 q22 -14 44 0" stroke="#A9773B" stroke-width="4" fill="none" stroke-linecap="round"/>
   <path d="M100 548 l30 -10 M146 552 l26 -12 M226 552 l28 -10 M270 548 l30 -8 M126 558 l40 -4 M236 558 l36 -6 M182 556 l34 -3" stroke="#E2B56E" stroke-width="3.5" stroke-linecap="round"/>
 </g>
+
+<g id="furn" style="display:none"></g>
 
 <g id="ageG">
 <ellipse id="shadow" cx="200" cy="549" rx="134" ry="11" fill="rgba(40,25,10,.16)"/>
@@ -1644,8 +1663,27 @@ function say(text){
   bubble.textContent = text; bubble.classList.add('on');
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => bubble.classList.remove('on'), 1900);
 }
+/* шапка: «эмодзи + название» двумя частями; не влезает — прячем названия (уровни 1 и 2), высота шапки не меняется */
+function setNow(el, e, name){
+  const k = e + '|' + name; if (el.dataset.v === k) return; el.dataset.v = k;
+  el.textContent = ''; const a = document.createElement('span'), b = document.createElement('span');
+  a.className = 'ne'; a.textContent = e; b.className = 'nt'; b.textContent = ' ' + name; el.append(a, b); fitNow();
+}
+function fitNow(){
+  const n = document.getElementById('nowLine'); if (!n) return;
+  n.dataset.lv = '0';
+  for (let l = 1; l <= 2 && n.scrollWidth > n.clientWidth + 0.5; l++) n.dataset.lv = String(l);
+}
+window.addEventListener('resize', () => fitNow());
+if (window.ResizeObserver) new ResizeObserver(() => fitNow()).observe(document.getElementById('nowLine'));   /* 🏆 появилась/пропала — места стало меньше/больше */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitNow());
+/* подсказка стоит над нижним рядом комнат (не закрывает шапку и лицо), видна и поверх открытых окон */
+function toastPlace(){
+  const r = document.getElementById('rooms'), b = r && r.getBoundingClientRect();
+  toastEl.style.setProperty('--toast-b', (b && b.height > 0 ? Math.max(8, Math.round(innerHeight - b.top + 8)) : 72) + 'px');
+}
 function toast(text, ms = 2400){
-  toastEl.textContent = text; toastEl.classList.add('on');
+  toastPlace(); toastEl.textContent = text; toastEl.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), ms);
 }
 function renderChips(newKey){
@@ -2005,7 +2043,7 @@ function enterMood(m, now){
   const M = MOODS[m];
   faceTargets(m);
   noteMood(m);
-  nowEl.textContent = `${M.e} ${M.name}`;
+  setNow(nowEl, M.e, M.name);
   markNowChip();
   if (M.say && (now - (S.lastSaid[m] || -1e9) > 5000)){ S.lastSaid[m] = now; say(pick(M.say)); }
   if (ENTER_SFX[m]) ENTER_SFX[m]();
@@ -3041,7 +3079,7 @@ function snowHit(now){
 }
 
 /* ---------- Telegram: Хамстер внутри Telegram (Mini App) ---------- */
-const TG = { on:false, app:null, user:null, chat:null };
+const TG = { on:false, app:null, user:null, chat:null, fullEv:false };
 function buzz(kind){
   if (TG.on){
     const h = TG.app.HapticFeedback; if (!h) return;
@@ -3115,6 +3153,7 @@ function tgInit(app){
   try { app.ready(); } catch (_) {}
   try { app.expand(); } catch (_) {}
   try { if (app.disableVerticalSwipes) app.disableVerticalSwipes(); } catch (_) {}
+  tgFull(app);
   try {
     const dark = app.colorScheme === 'dark', bg = dark ? '#161311' : '#F4EDE4';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -3125,6 +3164,23 @@ function tgInit(app){
   if (TG.chat){ const b = document.querySelector('#boardTabs [data-k="chat"]'); if (b) b.hidden = false; }
   if (!welEl.hidden && !ME.name){ const n = tgName(); if (n) welInput.value = n; }
   tgSyncIdentity();
+}
+/* весь экран в Telegram (просьба Глеба 30.11.2026): только на телефоне и с Bot API 8.0+ (requestFullscreen).
+   Отступы под чёлку и кнопки Telegram — CSS-переменные --tg-safe-area-inset-* и --tg-content-safe-area-inset-* (см. .app).
+   Поменялся режим или отступы — пересчитываем всё, что ждёт 'resize' (шапка, касания по сцене, лоток, полоска поездки). */
+function tgFull(app){
+  if (!app || app.isFullscreen || !app.requestFullscreen || !/^(ios|android|android_x)$/.test(app.platform || '')) return false;
+  try { if (!app.isVersionAtLeast || !app.isVersionAtLeast('8.0')) return false; } catch (_) { return false; }
+  try {
+    if (app.onEvent && !TG.fullEv){
+      TG.fullEv = true;
+      const re = () => setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
+      ['fullscreenChanged', 'safeAreaChanged', 'contentSafeAreaChanged'].forEach(ev => app.onEvent(ev, re));
+    }
+    app.requestFullscreen();
+  } catch (_) { return false; }
+  try { if (app.lockOrientation && innerHeight >= innerWidth) app.lockOrientation(); } catch (_) {}   /* игра вертикальная */
+  return true;
 }
 if (!IN_TG && TG_APP_LINK && !TEST) $('#tgLink').hidden = false;
 if (/tgWebAppData=/.test(location.hash + location.search)){
@@ -3244,7 +3300,21 @@ const PLACES = [
   { id:'pc',      kind:'fun',  e:'🎮', name:'Компы',         from:'school', h:1, price:60, eff:{ fun:35, energy:-10 }, t:'катает с пацанами в компах', done:'настроение +35 😊' },
   { id:'club',    kind:'fun',  e:'🪩', name:'Клуб «Мята»',   from:'adult',  h:3, price:90, eff:{ fun:50, energy:-30, clean:-10 }, t:'танцует в клубе «Мята» — музыка и лимонад', done:'натанцевался, настроение +50 🪩' }
 ];
-const DOCTOR = 150, HOSP_OUT = 100, GAME_CAP = 150, QUEST_PAY = 50, QUAL_PAY = 10, GIFT_PAY = 30;
+/* мебель в комнату (магазин → «Дом»): покупается за семки, лежит в LF.own после одежды; id не менять, новое — в конец */
+const FURN = [
+  { id:'bed',     e:'🛏️', name:'Кровать',   price:300,  use:'во сне энергия набирается на треть быстрее' },
+  { id:'tv',      e:'📺', name:'Телевизор', price:400,  use:'настроение падает на пятую часть медленнее' },
+  { id:'console', e:'🎮', name:'Приставка', price:500,  use:'в мини-игре за день до +50 🌻 больше' },
+  { id:'flower',  e:'🪴', name:'Цветок',    price:80,   use:'для красоты' },
+  { id:'pouf',    e:'🧸', name:'Пуфик',     price:150,  use:'для красоты' },
+  { id:'poster',  e:'🖼️', name:'Постер «Мята»', price:60, use:'для красоты' },
+  { id:'scooter', e:'🛴', name:'Самокат',   price:1500, from:'school', use:'все поездки по городу на четверть короче' }
+];
+const hasF = id => (LF.own || []).includes(id);
+const gameCap = () => GAME_CAP + (hasF('console') ? CONSOLE_PLUS : 0);
+const tripMs = p => Math.round(p.h * H_MS * (hasF('scooter') ? .75 : 1));
+const durTxt = p => { const m = Math.round(p.h * 60 * (hasF('scooter') ? .75 : 1)), h = Math.floor(m / 60), r = m % 60; return (h ? h + ' ч' : '') + (h && r ? ' ' : '') + (r ? r + ' мин' : ''); };
+const DOCTOR = 150, HOSP_OUT = 100, GAME_CAP = 150, CONSOLE_PLUS = 50, QUEST_PAY = 50, QUAL_PAY = 10, GIFT_PAY = 30;
 const LIFE = { off:0, skip:0, synced:false, fresh:false, busy:false, again:false, dirty:false, tickAt:-1e9, sayAt:0, coughAt:0, lastStage:null,
                birthLater:false, welcomeLater:false, birthShown:false, saveAt:0, hiddenAt:0, putT:0 };
 const lifeNow = () => Date.now() + LIFE.off + LIFE.skip;
@@ -3298,8 +3368,8 @@ function simulate(to){
     const asleep = !!LF.sleep, slow = asleep ? 1 / 3 : 1, fun0 = n.fun;
     n.food -= RATE.food * h * slow;
     n.clean -= (RATE.clean + LF.poops * 3) * h * slow;
-    n.fun -= (asleep ? 1 : RATE.fun + LF.poops * 2) * h;
-    n.energy += asleep ? 14 * h : -RATE.energy * h;
+    n.fun -= (asleep ? 1 : (RATE.fun + LF.poops * 2) * (hasF('tv') ? .8 : 1)) * h;
+    n.energy += asleep ? 14 * h * (hasF('bed') ? 4 / 3 : 1) : -RATE.energy * h;
     const low = (n.food < 15) + (n.clean < 15) + (n.energy < 10) + (n.fun < 10);
     let dh = -4 * low * h;
     if (LF.sick) dh -= (LF.sick === 2 ? 5 : 2) * h;
@@ -3431,7 +3501,7 @@ function lifeChanged(){
 }
 function gamePay(score){
   const d = todayKey(); if (!LF.earn || LF.earn.d !== d) LF.earn = { d, g:0 };
-  const pay = Math.max(0, Math.min(score, GAME_CAP - LF.earn.g));
+  const pay = Math.max(0, Math.min(score, gameCap() - LF.earn.g));
   LF.earn.g += pay; LF.coins += pay;
   LF.n.fun = Math.min(100, LF.n.fun + 12); LF.n.energy = Math.max(0, LF.n.energy - 8);
   lifeChanged();
@@ -3445,6 +3515,27 @@ const coinsN = $('#coinsN'), ageNowEl = $('#ageNow'), hamNameEl = $('#hamName'),
 const roomsEl = $('#rooms'), shopEl = $('#shop'), shopItems = $('#shopItems'), shopCoins = $('#shopCoins'), lifeSheetEl = $('#lifeSheet');
 const birthEl = $('#birth'), birthForm = $('#birthForm'), birthName = $('#birthName'), birthHard = $('#birthHard'), birthMsg = $('#birthMsg');
 const roomBtn = k => roomsEl.querySelector(`[data-r="${k}"]`);
+/* мебель в комнате: рисуется только дома в «комнате» (не в поездке, не на кухне и в ванной), поверх выбранного фона, позади хомяка */
+const FURN_ART = {
+  flower:'<rect x="322" y="258" width="72" height="8" rx="3" fill="#8B5A2B" stroke="#2B1D14" stroke-width="3"/><g transform="translate(334 196)" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><path d="M22 28 C20 14 14 10 8 4 M22 28 C24 12 32 8 38 2 M22 28 V0" fill="none" stroke="#2E7D4F" stroke-width="4" stroke-linecap="round"/><ellipse cx="9" cy="4" rx="9" ry="5" fill="#2E9E5E" transform="rotate(-30 9 4)"/><ellipse cx="38" cy="2" rx="9" ry="5" fill="#2E9E5E" transform="rotate(30 38 2)"/><circle cx="22" cy="-2" r="8" fill="#FF6FB5"/><circle cx="22" cy="-2" r="3.5" fill="#FFD34D" stroke-width="2"/><path d="M6 30 H38 L33 62 H11 Z" fill="#C0562F"/><rect x="3" y="26" width="38" height="8" rx="3" fill="#D86A3A"/></g>',
+  scooter:'<g stroke="#2B1D14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M100 466 L90 392" stroke-width="6" fill="none"/><path d="M82 390 H106" stroke-width="7" fill="none"/><rect x="48" y="462" width="62" height="8" rx="4" fill="#2E9E5E"/><circle cx="56" cy="478" r="8" fill="#3A3A41"/><circle cx="104" cy="478" r="8" fill="#3A3A41"/><circle cx="56" cy="478" r="3" fill="#D9D6CE" stroke-width="1.5"/><circle cx="104" cy="478" r="3" fill="#D9D6CE" stroke-width="1.5"/></g>',
+  bed:'<g transform="translate(144 500) scale(-1 1)" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><rect x="0" y="-16" width="12" height="58" rx="4" fill="#8B5A2B"/><rect x="6" y="14" width="98" height="22" rx="5" fill="#A97C52"/><rect x="10" y="0" width="92" height="19" rx="8" fill="#5BC0EB"/><path d="M52 2 V17 M74 2 V17" stroke="#3A94B8" stroke-width="2.5"/><rect x="14" y="-6" width="32" height="13" rx="6" fill="#FFF7EE"/><rect x="12" y="36" width="8" height="10" fill="#8B5A2B"/><rect x="90" y="36" width="8" height="10" fill="#8B5A2B"/></g>',
+  cab:'<g stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><rect x="312" y="436" width="82" height="46" rx="5" fill="#8B5A2B"/><path d="M353 436 V482" stroke-width="2.5"/><circle cx="346" cy="460" r="2.5" fill="#F2C14E" stroke-width="1.5"/><circle cx="360" cy="460" r="2.5" fill="#F2C14E" stroke-width="1.5"/></g>',
+  tv:'<g stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><path d="M342 436 H364" stroke-width="5"/><rect x="316" y="372" width="76" height="60" rx="7" fill="#22252E"/><rect x="322" y="378" width="64" height="46" rx="3" fill="#5BC0EB"/><path d="M328 412 q12 -14 24 0 q12 -10 28 0 v10 h-52 z" fill="#9ED39B" stroke="none"/><circle cx="372" cy="388" r="5" fill="#FFE27A" stroke="none"/><path d="M340 372 L330 354 M368 372 L378 354" stroke-width="2.5" fill="none"/></g>',
+  console:'<g stroke="#2B1D14" stroke-width="2.5" stroke-linejoin="round"><rect x="318" y="448" width="26" height="9" rx="3" fill="#E9ECEF"/><circle cx="338" cy="452.5" r="1.8" fill="#2E9E5E" stroke="none"/><rect x="368" y="446" width="22" height="13" rx="6" fill="#3A3A41"/><circle cx="374" cy="452" r="2.2" fill="#E2452F" stroke="none"/><circle cx="384" cy="452" r="2.2" fill="#FFD34D" stroke="none"/></g>',
+  pouf:'<g stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><rect x="332" y="512" width="58" height="36" rx="16" fill="#F28AB5"/><path d="M342 518 Q361 526 380 518" stroke-width="2.5" fill="none"/><circle cx="361" cy="513" r="3" fill="#C8527F" stroke-width="1.5"/></g>',
+  poster:'<g transform="translate(22 214) rotate(-2)" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round"><rect width="62" height="82" fill="#F4FFF7"/><rect x="5" y="5" width="52" height="72" fill="#BFF0D2" stroke-width="1.5"/><path d="M31 56 C16 50 12 34 31 18 C50 34 46 50 31 56 Z" fill="#2EB872"/><path d="M31 20 V62" stroke-width="2" fill="none"/><text x="31" y="72" font-size="11" font-weight="900" text-anchor="middle" fill="#1F7A52" stroke="none" font-family="-apple-system,system-ui,sans-serif">МЯТА</text></g>'
+};
+let furnKey = null;
+function renderFurn(){
+  const g = G('furn'), on = ROOM === 'room' && !onTrip(), k = on ? (LF.own || []).filter(id => FURN.some(f => f.id === id)).join(',') : '-';
+  if (k === furnKey) return; furnKey = k;
+  g.style.display = on && k ? '' : 'none';
+  if (!on || !k){ g.textContent = ''; return; }
+  const o = id => hasF(id);
+  g.innerHTML = ['poster', 'flower', 'scooter', 'bed'].filter(o).map(id => FURN_ART[id]).join('') +
+                '<g transform="translate(0 -28)">' + (o('tv') || o('console') ? FURN_ART.cab : '') + ['tv', 'console'].filter(o).map(id => FURN_ART[id]).join('') + '</g>' + (o('pouf') ? FURN_ART.pouf : '');
+}
 let trayKey = '', ovKey = null;
 function applyStage(){ const pl = onTrip() ? (LF.trip.sub || LF.trip.id) : ''; const cls = 'st-' + stageOf().k + (pl ? ' pl-' + pl : ''); if (svg.getAttribute('class') !== cls) svg.setAttribute('class', cls); }
 function renderLife(){
@@ -3453,7 +3544,7 @@ function renderLife(){
   NEEDS.forEach(d => { const v = Math.round(n[d.k]), x = needEls[d.k]; x.u.style.width = v + '%'; x.root.className = 'need' + (v < 25 ? ' low' : v < 50 ? ' mid' : ''); });
   coinsN.textContent = LF.coins;
   const st = stageOf();
-  ageNowEl.textContent = `${st.e} ${st.name}`;
+  setNow(ageNowEl, st.e, st.name);
   if (hamNameEl.textContent !== LF.name) hamNameEl.textContent = LF.name;
   applyStage();
   const gone = !!(LF.hosp || LF.vac || LF.dead);
@@ -3463,7 +3554,7 @@ function renderLife(){
   stage.classList.toggle('yard', onTrip() && dachaYard());
   if (onTrip() && (LF.trip.sub || LF.trip.id) === 'club') stage.classList.add('party'); else if (S.mood !== 'dance') stage.classList.remove('party');
   const bk = onTrip() ? placeBg() : ROOM + W.bg; if (bk !== LIFE.bgKey){ LIFE.bgKey = bk; applyWear(); }
-  renderTripBar(); renderCar();
+  renderFurn(); renderTripBar(); renderCar();
   const carDate = onTrip() && LF.trip.date && LF.trip.id === 'car';
   G('carDate').style.display = carDate ? '' : 'none';
   if (carDate){ G('carBay').style.display = 'none'; G('carHood').setAttribute('transform', ''); G('carSign').style.display = 'none'; G('carSmoke').style.display = 'none'; }   /* на свидании машина целая */
@@ -3509,11 +3600,16 @@ function trayBtn(e, cnt, label, fn, glow){
   tray.appendChild(b);
   return b;
 }
+/* лоток длиннее экрана: справа край бледнеет — намёк «листай» */
+function trayMore(){ tray.classList.toggle('more', tray.scrollWidth - tray.clientWidth - tray.scrollLeft > 6); }
+tray.addEventListener('scroll', trayMore, { passive:true });
+window.addEventListener('resize', trayMore);
 function renderTray(){
   tray.textContent = '';
+  setTimeout(trayMore, 0);
   if (ROOM === 'kitchen' || (onTrip() && dachaYard())){
     const items = SHOP.filter(it => it.tab !== 'bath' && LF.inv[it.id] > 0);
-    if (!items.length){ const p = document.createElement('span'); p.className = 'tray-empty'; p.textContent = 'Холодильник пуст — купи еду в 🛒'; tray.appendChild(p); }
+    if (!items.length){ const p = document.createElement('span'); p.className = 'tray-empty'; p.textContent = onTrip() ? 'Холодильник пуст 🍽️' : 'Холодильник пуст — купи еду в 🛒'; tray.appendChild(p); }
     items.forEach(it => trayBtn(it.e, LF.inv[it.id], it.name, b => useItem(it.id, b)));
   } else if (ROOM === 'bath'){
     trayBtn('🚿', LF.inv.soap || 0, 'Помыть (мыло)', shower);
@@ -3677,7 +3773,7 @@ function placeLock(p){
   return '';
 }
 function renderCity(){
-  $('#cityStats').textContent = `У тебя ${LF.coins} 🌻, сила ${LF.str || 0} 💪. Пока он в городе, гладить и кормить нельзя — шкалы идут как обычно.`;
+  $('#cityStats').textContent = `У тебя ${LF.coins} 🌻, сила ${LF.str || 0} 💪.` + (hasF('scooter') ? ' 🛴 Самокат: поездки короче на четверть.' : '') + ' Пока он в городе, гладить и кормить нельзя — шкалы идут как обычно.';
   [['cityWork', 'work'], ['cityFun', 'fun']].forEach(([id, kind]) => {
     const box = $('#' + id); box.textContent = '';
     PLACES.filter(p => p.kind === kind).forEach(p => {
@@ -3686,7 +3782,7 @@ function renderCity(){
       const a = document.createElement('span'); a.className = 'we'; a.textContent = p.e;
       const nm = document.createElement('span'); nm.className = 'wn'; nm.textContent = p.name;
       const ws = document.createElement('span'); ws.className = 'ws'; ws.textContent = lock || p.t;
-      const wp = document.createElement('span'); wp.className = 'wp'; wp.textContent = `${p.h} ч · ` + (p.pay ? `+${gfPay(p.pay)} 🌻` + (gfInLove() ? ' 💞' : '') : `${p.price} 🌻`);
+      const wp = document.createElement('span'); wp.className = 'wp'; wp.textContent = `${durTxt(p)} · ` + (p.pay ? `+${gfPay(p.pay)} 🌻` + (gfInLove() ? ' 💞' : '') : `${p.price} 🌻`);
       b.append(a, nm, ws, wp); b.addEventListener('click', () => goPlace(p)); box.appendChild(b);
     });
   });
@@ -3705,7 +3801,7 @@ function goPlace(p){
   if (LF.sleep) LF.sleep = 0;
   if (p.price) LF.coins -= p.price;
   const now = lifeNow();
-  LF.trip = { id:p.id, start:now, until:now + p.h * H_MS };
+  LF.trip = { id:p.id, start:now, until:now + tripMs(p) };
   cityEl.hidden = true; ovKey = null; S.carry = null;
   audioInit(); SFX.squeak(1.2, 2); buzz('ok');
   toast(`${p.e} «${quipText('go_' + p.id)}»`, 2600);
@@ -3775,32 +3871,44 @@ function renderTripBar(){
   tripKey = key; bar.hidden = false;
   $('#tripHome').disabled = !!S.ride; $('#tripHome').textContent = ask ? 'Точно домой?' : '🏠 Домой';
   const txt = $('#tripTxt'); txt.textContent = '';
-  const line = document.createElement('span');
+  const line = document.createElement('span'); line.className = 'tb-line'; line.title = '';
   if (T.until){
-    line.textContent = `${p.e} ${LF.name} ${p.t} · ещё ${leftTxt(T.until - now)}` + (p.pay ? ` · +${gfPay(p.pay)} 🌻` : '');
-    if (gfL) line.textContent = ask ? 'Точно? Деньги за свидание не вернутся' : `💞 ${gfL.name}: ${p.e} ${p.name} · ещё ${leftTxt(T.until - now)}`;
+    line.textContent = `${p.e} ${p.name} · ${leftTxt(T.until - now)}` + (p.pay ? ` · +${gfPay(p.pay)} 🌻` : '');
+    if (gfL) line.textContent = ask ? 'Деньги не вернутся' : `💞 ${gfL.name} · ${p.e} ${p.name} · ${leftTxt(T.until - now)}`;
     txt.appendChild(line);
     const b = document.createElement('span'); b.className = 'tb-bar'; const u = document.createElement('u');
     u.style.width = Math.round(clamp((now - T.start) / (T.until - T.start), 0, 1) * 100) + '%'; b.appendChild(u); txt.appendChild(b);
   } else {
-    line.textContent = garage ? (c.broken ? `🚗 Гараж · ремонт ${Math.floor(c.fix)}%` : '🚗 Гараж · машина на ходу!') : `🏡 Дача · свежий воздух`;
+    line.textContent = garage ? (c.broken ? `🚗 Ремонт ${Math.floor(c.fix)}%` : '🚗 На ходу!') : '🏡 Дача';
     txt.appendChild(line);
     if (garage && c.broken){ const b = document.createElement('span'); b.className = 'tb-bar'; const u = document.createElement('u'); u.style.width = Math.floor(c.fix) + '%'; b.appendChild(u); txt.appendChild(b); }
   }
   const row = $('#tripRow'); row.textContent = '';
-  const btn = (label, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('click', e => { e.stopPropagation(); audioInit(); fn(); }); row.appendChild(x); return x; };
+  setTimeout(syncTripBar, 0);
+  const top = bar.querySelector('.tb-top'); [...top.querySelectorAll('.tb-sw')].forEach(x => x.remove());
+  const btn = (label, fn, inTop) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.addEventListener('click', e => { e.stopPropagation(); audioInit(); fn(); });
+    if (inTop){ x.className = 'tb-sw'; top.insertBefore(x, $('#tripHome')); } else row.appendChild(x); return x; };
   const hint = t => { const x = document.createElement('span'); x.className = 'tb-hint'; x.textContent = t; row.appendChild(x); };
   if (!T.until){
-    const sw = btn(garage ? '🏡 На участок' : '🚗 В гараж', () => { if (S.ride) return; LF.trip.sub = garage ? '' : 'garage'; tripKey = null; buzz('sel'); lifeChanged(); if (!garage) setTimeout(() => say(LF.car.broken ? 'Опять она сломана…' : 'Красотка! Поедем?'), 700); });
+    const sw = btn(garage ? '🏡 Дача' : '🚗 Гараж', () => { if (S.ride) return; LF.trip.sub = garage ? '' : 'garage'; tripKey = null; buzz('sel'); lifeChanged(); if (!garage) setTimeout(() => say(LF.car.broken ? 'Опять она сломана…' : 'Красотка! Поедем?'), 700); }, true);
     sw.disabled = !!S.ride;
-    if (need === 'food') hint('Голодный — покорми 🍲'); else if (need === 'energy' && !LF.sleep) hint('Устал — уложи спать 💡');
+    if (need === 'food') hint('🍲 Голодный — покорми'); else if (need === 'energy' && !LF.sleep) hint('💡 Устал — уложи спать');
     if (garage && !S.ride){
-      if (wantPart) btn(`Купить ${part.e} ${part.name} · ${part.price} 🌻`, buyPart);
-      else if (c.broken) hint(stIdx(stageOf().k) < 1 ? 'Чинить машину можно со школьника' : 'Тыкай по машине — чини 🔧');
+      if (wantPart){ const bb = btn(`${part.e} Купить · ${part.price} 🌻`, buyPart); bb.setAttribute('aria-label', `Купить ${part.name} за ${part.price} семок`); }
+      else if (c.broken) hint(stIdx(stageOf().k) < 1 ? 'Чинить — со школьника 🍼' : 'Тыкай по машине 🔧');
       else btn('🚗 Покататься', ride);
     }
   }
 }
+/* высота полоски → CSS: пузыри и подсказка на поездке не наезжают на неё */
+function syncTripBar(){
+  const bar = $('#tripBar'), on = onTrip() && !bar.hidden;
+  document.body.classList.toggle('on-trip', on);
+  if (!on){ stage.style.removeProperty('--tb-b'); return; }
+  const b = Math.ceil(bar.offsetTop + bar.offsetHeight);
+  stage.style.setProperty('--tb-b', b + 'px');
+}
+window.addEventListener('resize', () => setTimeout(syncTripBar, 60));
 function renderCar(){
   if (!onTrip() || LF.trip.sub !== 'garage') return;
   const c = S.ride && !S.ride.done ? { broken:false, fix:100 } : LF.car, open = c.broken && c.fix > 0;
@@ -4433,6 +4541,13 @@ function renderShop(){
     });
     return;
   }
+  if (shopTab === 'home'){
+    FURN.forEach(it => {
+      const own = hasF(it.id), locked = !own && !!it.from && stIdx(stageOf().k) < stIdx(it.from);
+      shopCard(it.e, it.name, locked ? `с возраста «${STAGES[stIdx(it.from)].name}»` : it.use, own ? '✓' : it.price, null, locked, () => buyFurn(it));
+    });
+    return;
+  }
   SHOP.filter(it => it.tab === shopTab).forEach(it => {
     const locked = !!it.from && stIdx(stageOf().k) < stIdx(it.from);
     shopCard(it.e, it.name, locked ? `с возраста «${STAGES[stIdx(it.from)].name}»` : effText(it), it.price, LF.inv[it.id] || 0, locked, () => buy(it));
@@ -4460,6 +4575,14 @@ function buyWear(it){
   if (ROOM !== 'room' && isBg) setRoom('room');
   renderShop();
 }
+function buyFurn(it){
+  if (hasF(it.id)){ toast(`${it.e} ${it.name} уже у тебя${ROOM === 'room' && !onTrip() ? '' : ' — стоит в комнате'}`, 2000); return; }
+  if (it.from && stIdx(stageOf().k) < stIdx(it.from)){ toast(`🔒 ${it.e} ${it.name}: с возраста «${STAGES[stIdx(it.from)].name}»`, 2600); return; }
+  if (LF.coins < it.price){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${it.price} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
+  LF.coins -= it.price; LF.own = (LF.own || []).concat(it.id);
+  SFX.fanfare(); buzz('ok'); toast(`${it.e} ${it.name} — твоё! ${it.use === 'для красоты' ? 'Стоит в комнате.' : it.use[0].toUpperCase() + it.use.slice(1) + '.'}`, 3000);
+  lifeChanged(); renderFurn(); renderShop();
+}
 function doctor(){
   if (!LF.sick && LF.n.health >= 90){ toast('Он здоров 💪 Врач не нужен', 2400); return; }
   if (LF.coins < DOCTOR){ toast(`Врач стоит ${DOCTOR} 🌻 — не хватает`, 2600); return; }
@@ -4472,7 +4595,7 @@ function openShop(t){
   const card = shopEl.querySelector('.sheet-card'), cur = shopTab;
   card.style.minHeight = '';
   let h = 0;
-  ['food', 'med', 'bath', 'wear'].forEach(k => { shopTab = k; renderShop(); h = Math.max(h, card.offsetHeight); });
+  ['food', 'med', 'bath', 'wear', 'home'].forEach(k => { shopTab = k; renderShop(); h = Math.max(h, card.offsetHeight); });
   shopTab = cur; renderShop(); card.style.minHeight = h + 'px';
 }
 $('#shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; shopTab = b.dataset.t; renderShop(); });
@@ -4497,7 +4620,9 @@ function renderLifeSheet(){
     r.append(a, b, em); rows.appendChild(r);
   });
   const txt = (a, b) => { const r = document.createElement('div'); r.className = 'lrow txt'; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; r.append(x, y); rows.appendChild(r); };
-  txt('💞 Влюблён', gfInLove() ? `да (${Math.round(LF.gf.love)}): настроение не ниже 50, зарплата +20%` : LF.gf ? `пока нет: нужно 💞 ${GF_LOVE_AT}+ (сейчас ${Math.round(LF.gf.love)})` : `нет девушки (с ${GF_LOVE_AT} 💞: настроение не ниже 50, зарплата +20%)`);
+  txt('💞 Влюблён', gfInLove() ? `да (${Math.round(LF.gf.love)}): настроение не ниже 50, зарплата +20%` : LF.gf ? `пока нет: нужно 💞 ${GF_LOVE_AT}+ (сейчас ${Math.round(LF.gf.love)})` : `нет — девушку ищут в Хомлайке 📱 (с ${GF_LOVE_AT} 💞: настроение не ниже 50, зарплата +20%)`);
+  const fl = FURN.filter(f => hasF(f.id));
+  txt('🛋️ Мебель', fl.length ? fl.map(f => `${f.e} ${f.name.toLowerCase()}` + (f.use === 'для красоты' ? '' : ` — ${f.use}`)).join('; ') : 'пока пусто — загляни в 🛒 «Дом»');
   txt('💪 Сила', `${LF.str || 0}` + ((LF.str || 0) < 5 ? ' — качай в зале (🏙️ Город)' : ''));
   txt('⚖️ Вес', LF.fat > 60 ? 'толстячок — меньше пиццы' : LF.fat > 25 ? 'пузико' : 'в форме');
   txt('🤒 Болезнь', LF.sick === 2 ? 'сильно болеет — нужен врач 🩺' : LF.sick ? 'простыл — 💊 или 🍵' : 'здоров');
@@ -4699,8 +4824,9 @@ window.hamster = {
   gf:{ state:() => (gfEnsure(), { gf:LF.gf ? Object.assign({}, LF.gf) : null, hl:Object.assign({}, LF.hl), visible:gfVisible(), chance:gfChance(), love:LF.gf ? LF.gf.love : null }),
        open:() => hlOpen(), swipe:(like, roll) => gfSwipe(like, roll), cur:() => { const c = hlCurrent(); return c && c.id; }, gift:id => gfGift(id), write:() => gfWrite(), date:id => gfDate(id), visit:() => gfVisit(), leave:() => gfLeave(),
        set:id => { gfEnsure(); LF.gf = { id, love:50, since:lifeNow(), low:0, mad:0, visit:0, chat:0, dates:0 }; lifeChanged(); }, girls:GIRLS.map(g => g.id), bubble:() => gfBubbleEl.textContent, bubbleOn:() => gfBubbleEl.classList.contains('on') },
-  game:{ start:() => startGame(), state:() => ({ on:GAME.on, phase:GAME.phase, score:GAME.score, best:GAME.best, items:GAME.items.map(i => [i.x, i.y, i.kind]) }) },
+  game:{ pay:sc => gamePay(sc), start:() => startGame(), state:() => ({ on:GAME.on, phase:GAME.phase, score:GAME.score, best:GAME.best, items:GAME.items.map(i => [i.x, i.y, i.kind]) }) },
   wear:{ set:id => wearToggle(id), bg:id => setBg(id), state:() => Object.assign({}, W) },
+  ui:{ toast:(t, ms) => toast(t, ms), setNow:(el, e, n) => setNow(el, e, n), moods:() => Object.keys(MOODS).map(k => [MOODS[k].e, MOODS[k].name]), fitNow:() => fitNow(), tgFull:a => tgFull(a) },
   pets:() => PST.total, quest:() => ({ list:questsFor(DAY.date).map(q => q.k), day:DAY, streak:streakNow() }),
   isNY:() => isNY(), extras:() => extrasOf(), ny:{ list:() => [...NY], give:k => { NY.add(k); store.set('hamster.ny', [...NY]); renderChips(); } },
   life:{
