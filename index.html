@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F4EDE4">
-<meta name="description" content="Хамстер — погладь хомяка и собери все его качества.">
+<meta name="description" content="Хамстер — живой хомяк: роди, корми, мой, укладывай спать и вырасти его от малыша до взрослого.">
 <title>Хамстер</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='16' cy='14' r='9' fill='%23E8A35F' stroke='%232B1D14' stroke-width='3'/%3E%3Ccircle cx='48' cy='14' r='9' fill='%23E8A35F' stroke='%232B1D14' stroke-width='3'/%3E%3Cellipse cx='32' cy='36' rx='26' ry='24' fill='%23E8A35F' stroke='%232B1D14' stroke-width='3'/%3E%3Cpath d='M8 30 C8 12 56 12 56 30 C48 22 16 22 8 30Z' fill='%234A2D1C'/%3E%3Ccircle cx='23' cy='36' r='4' fill='%232B1D14'/%3E%3Ccircle cx='41' cy='36' r='4' fill='%232B1D14'/%3E%3Cpath d='M28 46 Q32 50 36 45' stroke='%232B1D14' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Хамстер">
-<meta property="og:title" content="Хамстер — погладь меня">
-<meta property="og:description" content="Гладь, корми, крути и поднимай хомяка. Собери все 19 его качеств и попади в таблицу друзей.">
+<meta property="og:title" content="Хамстер — заведи своего хомяка">
+<meta property="og:description" content="Роди хомяка, корми, мой, укладывай спать, води на работу и в зал — и он вырастет. Собери все 19 качеств и обгони друзей.">
 <meta property="og:url" content="https://rust-hack.github.io/hamster/">
 <meta property="og:image" content="https://rust-hack.github.io/hamster/og.png">
 <meta property="og:image:width" content="1200">
@@ -160,7 +160,7 @@
   .quest .st{flex:none;font-weight:800}
   .quest.done{box-shadow:inset 0 0 0 2px #2E9E5E}
   .tabs{display:flex;gap:6px;margin:0 0 10px}
-  .tabs button{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:0 4px;touch-action:manipulation}
+  .tabs button{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;padding:0 4px;touch-action:manipulation}
   .tabs button.on{background:var(--accent);color:#2B1D14;border-color:transparent}
   .ward-h{margin:14px 2px 8px;font-size:16px}
   .ward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -256,6 +256,17 @@
   .rooms{grid-template-columns:repeat(5,minmax(0,1fr))}
   .rooms button.pop{animation:pop .5s ease-out}
   .coll-sheet .coll-head{margin-top:2px}
+
+  /* шапка с кнопкой качеств, «Город», поездки */
+  .btns{gap:6px} .btns .icon-btn{width:40px;height:40px}
+  h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qual-btn{position:relative;font-size:19px;line-height:1}
+  .qual-btn .qb{position:absolute;right:-5px;top:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--accent);color:#2B1D14;font-size:11px;font-weight:800;
+    display:grid;place-items:center;padding:0 4px;font-family:inherit}
+  .qual-btn.pop{animation:pop .5s ease-out}
+  .lo-bar{width:220px;max-width:100%;height:10px;border-radius:5px;background:var(--chip-locked);overflow:hidden;margin:-4px auto 14px}
+  .lo-bar u{display:block;height:100%;background:#2E9E5E;border-radius:5px}
+  .city-grid .wcard .ws{min-height:2.4em}
   .chip-info{min-height:2.6em;margin:10px 4px 0;font-size:13.5px;line-height:1.35;text-align:center;color:var(--ink)}
 </style>
 </head>
@@ -267,6 +278,7 @@
       <div class="now"><span id="ageNow">🧥 Взрослый</span> · <b id="nowMood">😏 Спокойный</b></div>
     </div>
     <div class="btns">
+      <button class="icon-btn qual-btn" id="collBtn" type="button" aria-label="Качества и задание дня"><span class="qe">🏅</span><span class="qb" id="countMini">0</span></button>
       <button class="icon-btn" id="boardBtn" type="button" aria-label="Таблица участников" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
       </button>
@@ -328,8 +340,8 @@
     <button type="button" data-r="room" class="on"><span class="re">🛋️</span>Комната</button>
     <button type="button" data-r="kitchen"><span class="re">🍳</span>Кухня</button>
     <button type="button" data-r="bath"><span class="re">🛁</span>Ванная</button>
+    <button type="button" id="cityBtn"><span class="re">🏙️</span>Город</button>
     <button type="button" id="shopBtn"><span class="re">🛒</span>Магазин</button>
-    <button type="button" id="collBtn" aria-label="Качества и задание дня"><span class="re">🏅</span><span id="countMini">0/19</span></button>
   </nav>
 
 </main>
@@ -382,9 +394,10 @@
     </form>
     <div class="tabs" id="boardTabs" role="tablist" aria-label="Чем меряемся">
       <button type="button" data-k="q" class="on" role="tab">Качества</button>
-      <button type="button" data-k="w" role="tab">Неделя 🖐</button>
-      <button type="button" data-k="c" role="tab">Игра 🎮</button>
-      <button type="button" data-k="chat" role="tab" hidden>Чат 💬</button>
+      <button type="button" data-k="a" role="tab">Возраст</button>
+      <button type="button" data-k="w" role="tab">Неделя</button>
+      <button type="button" data-k="c" role="tab">Игра</button>
+      <button type="button" data-k="chat" role="tab" hidden>Чат</button>
     </div>
     <ol class="board-list" id="boardList"></ol>
     <div class="recover">
@@ -397,7 +410,7 @@
       </form>
       <p class="restore-msg" id="restoreMsg" role="status"></p>
     </div>
-    <p class="sheet-note">Видно только ник и цифры. «Качества» — кто больше собрал (при равенстве — кто раньше), «Неделя» — поглаживания с понедельника, «Игра» — рекорд в «Лови семечки».</p>
+    <p class="sheet-note">Видно только ник и цифры. «Качества» — кто больше собрал (при равенстве — кто раньше), «Возраст» — у кого хомяк дольше живёт с хорошим уходом, «Неделя» — поглаживания с понедельника, «Игра» — рекорд в «Лови семечки».</p>
   </div>
 </div>
 
@@ -419,6 +432,29 @@
     <div class="links">
       <button class="link-btn install" id="installBtn" type="button" hidden>📲 На экран «Домой»</button>
       <a class="link-btn install" id="tgLink" href="https://t.me/HamsterRustyBot?startapp" target="_blank" rel="noopener" hidden>✈️ Играть в Telegram</a>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="city" hidden role="dialog" aria-modal="true" aria-labelledby="cityTitle">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="cityTitle">Город 🏙️</h2>
+      <button class="icon-btn" id="cityClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="stats" id="cityStats"></p>
+    <h3 class="ward-h">Работа 💼</h3>
+    <div class="ward-grid city-grid" id="cityWork"></div>
+    <h3 class="ward-h">Отдых 🎉</h3>
+    <div class="ward-grid city-grid" id="cityFun"></div>
+    <h3 class="ward-h">Дача 🏡</h3>
+    <p class="sheet-note" style="margin:0 2px 8px">Уезжаешь сам? Отправь его на дачу: пока он там, шкалы не падают.</p>
+    <div class="tabs" id="cityVac">
+      <button type="button" data-d="1">1 день</button>
+      <button type="button" data-d="2">2 дня</button>
+      <button type="button" data-d="3">3 дня</button>
     </div>
   </div>
 </div>
@@ -1358,7 +1394,7 @@ function renderChips(newKey){
     chipsEl.appendChild(b);
   });
   countEl.textContent = `${mainCount()}/${MAIN} · 🤫${secretCount()}/${SECRETS}`;
-  const cm = $('#countMini'); if (cm) cm.textContent = `${mainCount()}/${MAIN}`;
+  const cm = $('#countMini'); if (cm) cm.textContent = String(mainCount());
   if (newKey){ const cb = $('#collBtn'); if (cb){ cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } }
   resetBtn.hidden = collected.size === 0;
   applyWear();
@@ -1387,7 +1423,7 @@ soundBtn.addEventListener('click', () => {
 shareBtn.addEventListener('click', async () => {
   if (TG.on && TG.app.openTelegramLink){ tgShare(); return; }
   /* Ссылка — внутри текста, без отдельного url: иначе Telegram и другие приложения на iPhone берут только текст. */
-  const data = { title:'Хамстер', text:'Погладь Хамстера и собери все его качества 🐹\n' + SHARE_URL + (TG_APP_LINK ? '\nВ Telegram: ' + TG_APP_LINK : '') };
+  const data = { title:'Хамстер', text:shareText() + '\n' + SHARE_URL + (TG_APP_LINK ? '\nВ Telegram: ' + TG_APP_LINK : '') };
   if (navigator.share){
     try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
@@ -1395,6 +1431,11 @@ shareBtn.addEventListener('click', async () => {
   catch (e) { window.prompt('Скопируй ссылку и кинь друзьям:', SHARE_URL); }
 });
 
+function shareText(){
+  const st = stageOf(), d = ageDays() + 1;
+  return LF.named ? `Мой хомяк ${LF.name} — ${st.e} ${st.name.toLowerCase()}, ${d}-й день жизни. Заведи своего Хамстера 🐹`
+                  : 'Заведи своего хомяка Хамстера: корми, мой, расти и гладь 🐹';
+}
 function unlock(m){
   if (!ORDER.includes(m) || collected.has(m)) return;
   collected.add(m); store.set(KEY, [...collected]);
@@ -1503,12 +1544,13 @@ async function loadBoard(){
     S.boardOthers = Math.max(S.boardOthers || 0, (rows || []).filter(r => !r.me).length);
     if (!rows || !rows.length){
       const li = document.createElement('li'); li.className = 'empty';
-      li.textContent = kind === 'chat' ? 'Из этого чата пока никого. Позови друзей: кнопка ⬆️ вверху.' : kind === 'w' ? 'На этой неделе ещё никто не гладил. Будь первым!' : kind === 'c' ? 'В мини-игру ещё никто не играл. Жми 🎮 внизу слева!' : 'Пока никого. Впиши ник и будь первым!';
+      li.textContent = kind === 'a' ? 'Хомяков пока нет. Роди своего и ухаживай!' : kind === 'chat' ? 'Из этого чата пока никого. Позови друзей: кнопка ⬆️ вверху.' : kind === 'w' ? 'На этой неделе ещё никто не гладил. Будь первым!' : kind === 'c' ? 'В мини-игру ещё никто не играл. Жми 🎮 внизу слева!' : 'Пока никого. Впиши ник и будь первым!';
       boardList.appendChild(li);
     } else rows.forEach(r => {
-      const sc = kind === 'w' ? `🖐 ${r.pets || 0}` : kind === 'c' ? `🌻 ${r.best_catch || 0}`
+      const ad = r.age_days || 0, ast = STAGES.reduce((a, x) => ad >= x.from ? x : a, STAGES[0]);
+      const sc = kind === 'a' ? `${ast.e} ${ad} ${plural(ad, 'день', 'дня', 'дней')}` : kind === 'w' ? `🖐 ${r.pets || 0}` : kind === 'c' ? `🌻 ${r.best_catch || 0}`
         : (r.crowned ? '👑 ' : '') + r.qualities + '/' + MAIN + (r.secrets ? ` +${r.secrets}🤫` : '') + (r.streak > 1 ? ` 🔥${r.streak}` : '');
-      boardRow(r.me ? 'me' : '', [['pl', r.place], ['nm', r.name + (r.me ? ' (ты)' : '')], ['sc', sc]]);
+      boardRow(r.me ? 'me' : '', [['pl', r.place], ['nm', r.name + (kind === 'a' && r.ham ? ` · ${r.ham}` : '') + (r.me ? ' (ты)' : '')], ['sc', sc]]);
     });
   } catch (e) {
     boardStats.textContent = 'Не получилось загрузить таблицу. Проверь интернет и открой ещё раз.';
@@ -1768,6 +1810,11 @@ let handHideTimer = 0, stageRect = null;
 function firstTouch(hideHint){
   if (!S.started){
     S.started = true; S.nextGum = clock() + rnd(16000, 24000);
+    if (store.get('hamster.questHello', '') !== todayKey()){
+      store.set('hamster.questHello', todayKey());
+      const qs = questsFor(DAY.date);
+      setTimeout(() => toast('🎯 Задание дня: ' + qs.map(q => q.t.charAt(0).toLowerCase() + q.t.slice(1)).join(' и ') + '. Подробнее — 🏅 вверху', 4600), 2600);
+    }
     if (isNY() && store.get('hamster.nyHello', '') !== todayKey()){
       store.set('hamster.nyHello', todayKey());
       const n = daysToNY();
@@ -2397,12 +2444,23 @@ function seeded(str){
   for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
   return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; };
 }
+/* Задание про уход — одно каждый день (второе — из обычных или новогодних). */
+const CARE_QUESTS = [
+  { k:'a:eat',    e:'🍲', s:'Покорми', t:'Покорми его на кухне 2 раза', n:2 },
+  { k:'a:wash',   e:'🚿', s:'Помой',   t:'Помой в душе', n:1 },
+  { k:'a:toilet', e:'🚽', s:'Туалет',  t:'Своди в туалет', n:1 },
+  { k:'a:sleep',  e:'💡', s:'Уложи',   t:'Уложи спать', n:1 },
+  { k:'a:trip',   e:'🏙️', s:'Город',   t:'Своди в город: работа, зал или компы', n:1, from:'school' }
+];
 const NY_QUESTS = [
   { k:'g:gift',   e:'🎁', s:'Подарок', t:'Открой подарок дня' },
   { k:'m:frosty', e:'🥶', s:'Снежки',  t:'Закидай его снежками — тыкай мимо хомяка' }
 ];
 function questsFor(date){
   const r = seeded('hamster:' + date), pool = QUEST_POOL.slice(), out = [];
+  let st = 0; try { st = stIdx(stageOf().k); } catch (_) {}
+  const care = CARE_QUESTS.filter(q => !q.from || st >= stIdx(q.from));
+  out.push(care[Math.floor(r() * care.length)]);
   if (nyQuestDay(date)) out.push(NY_QUESTS[Math.floor(r() * NY_QUESTS.length)]);
   while (out.length < 2 && pool.length){
     const q = pool.splice(Math.floor(r() * pool.length), 1)[0];
@@ -2415,6 +2473,7 @@ function questProgress(q){
   const [type, v] = q.k.split(':');
   if (type === 'm') return [DAY.moods.includes(v) ? 1 : 0, 1];
   if (type === 'g') return [DAY.gift ? 1 : 0, 1];
+  if (type === 'a') return [Math.min((DAY.acts || {})[v] || 0, q.n), q.n];
   const have = type === 'p' ? DAY.pets : type === 's' ? DAY.seeds : DAY.catchBest;
   return [Math.min(have, q.n), q.n];
 }
@@ -2435,6 +2494,7 @@ questEl.addEventListener('click', () => {
     : `Задание дня: ${qs.map(q => q.t.toLowerCase()).join(' и ')}. Выполняй каждый день — растёт серия 🔥`, 4200);
 });
 function saveDay(){ store.set('hamster.day', DAY); }
+function noteAct(k){ if (DAY.date !== todayKey()) checkQuests(); DAY.acts = DAY.acts || {}; DAY.acts[k] = (DAY.acts[k] || 0) + 1; saveDay(); checkQuests(); }
 function noteMood(m){
   if (!ORDER.includes(m) || GAME.on || DAY.moods.includes(m)) return;
   DAY.moods.push(m); saveDay(); checkQuests();
@@ -2761,7 +2821,7 @@ function tgSyncIdentity(){
 }
 function tgShare(){
   const M = MOODS[S.mood], link = TG_APP_LINK || SHARE_URL;
-  const text = S.mood === 'neutral' ? 'Погладь Хамстера и собери все его качества 🐹' : `Хамстер сейчас ${M.e} ${M.name}! Погладь его и собери все качества 🐹`;
+  const text = shareText() + (S.mood !== 'neutral' && M ? ` Сейчас он ${M.e} ${M.name.toLowerCase()}.` : '');
   TG.app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
 }
 function tgInit(app){
@@ -2824,6 +2884,15 @@ const SHOP = [
   { id:'pill',   tab:'med',  e:'💊', name:'Таблетка',      price:30, eff:{ health:5 }, cure:1 },
   { id:'soap',   tab:'bath', e:'🧼', name:'Мыло',          price:10, pack:5 }
 ];
+const PLACES = [
+  { id:'flyers',  kind:'work', e:'📄', name:'Листовки',      from:'school', h:1, pay:25,  eff:{ energy:-10, fun:-5 },  t:'раздаёт листовки у метро' },
+  { id:'courier', kind:'work', e:'🛴', name:'Курьер',        from:'teen',   h:2, pay:70,  eff:{ energy:-18, clean:-12, food:-8 }, t:'развозит заказы на самокате' },
+  { id:'admin',   kind:'work', e:'🖥️', name:'Админ в клубе', from:'adult',  h:4, pay:160, eff:{ energy:-25, fun:-5 },  t:'админит в компьютерном клубе' },
+  { id:'coach',   kind:'work', e:'💪', name:'Тренер',        from:'adult',  needStr:5, h:4, pay:220, eff:{ energy:-30, clean:-20 }, t:'тренирует в зале' },
+  { id:'gym',     kind:'fun',  e:'🏋️', name:'Зал',           from:'school', h:1, price:40, eff:{ energy:-20, clean:-25, health:5, fun:5 }, fat:-15, str:1, t:'качается в зале', done:'сила +1 💪, пузико меньше' },
+  { id:'pc',      kind:'fun',  e:'🎮', name:'Компы',         from:'school', h:1, price:60, eff:{ fun:35, energy:-10 }, t:'катает с пацанами в компах', done:'настроение +35 😊' },
+  { id:'club',    kind:'fun',  e:'🪩', name:'Клуб «Мята»',   from:'adult',  h:3, price:90, eff:{ fun:50, energy:-30, clean:-10 }, t:'танцует в клубе «Мята» — музыка и лимонад', done:'натанцевался, настроение +50 🪩' }
+];
 const DOCTOR = 150, HOSP_OUT = 100, GAME_CAP = 150, QUEST_PAY = 50, QUAL_PAY = 10, GIFT_PAY = 30;
 const LIFE = { off:0, skip:0, synced:false, fresh:false, busy:false, again:false, dirty:false, tickAt:-1e9, sayAt:0, coughAt:0, lastStage:null,
                birthLater:false, welcomeLater:false, birthShown:false, saveAt:0, hiddenAt:0, putT:0 };
@@ -2843,7 +2912,7 @@ if (!LF.own) LF.own = [];
 const ageDays = () => Math.floor((LF.age || 0) / D_MS);
 function stageOf(){ const d = ageDays(); let st = STAGES[0]; STAGES.forEach(x => { if (d >= x.from) st = x; }); return st; }
 const stIdx = k => STAGES.findIndex(x => x.k === k);
-const lifeAway = () => !!(LF.hosp || LF.vac || LF.dead);
+const lifeAway = () => !!(LF.hosp || LF.vac || LF.dead || LF.trip);
 const needToilet = () => !!LF.poopAt && lifeNow() >= LF.poopAt;
 const avgNeed = () => (LF.n.food + LF.n.energy + LF.n.clean + LF.n.fun + LF.n.health) / 5;
 const AGE = { cur:1, set:-1, snap:true };
@@ -2865,7 +2934,7 @@ function simulate(to){
   let t = LF.t || to;
   if (to - t > 30 * D_MS) t = to - 30 * D_MS;
   while (t < to && !LF.dead){
-    const step = Math.min(to - t, 6e5), h = step / H_MS;
+    const step = Math.min(to - t, 6e5, LF.trip ? Math.max(1, LF.trip.until - t) : 6e5), h = step / H_MS;
     if (LF.vac){ if (t + step >= LF.vac){ t = LF.vac; LF.vac = 0; ev.push('vacEnd'); } else t += step; continue; }
     if (LF.hosp){ if (t + step >= LF.hosp){ t = LF.hosp; discharge(); ev.push('hospOut'); } else t += step; continue; }
     const asleep = !!LF.sleep, slow = asleep ? 1 / 3 : 1;
@@ -2884,7 +2953,8 @@ function simulate(to){
       if (risk && Math.random() < 1 - Math.pow(1 - .1 * risk, h)){ LF.sick = 1; ev.push('sick'); }
     } else if (LF.sick === 1 && n.health < 30){ LF.sick = 2; ev.push('sicker'); }
     if (asleep && n.energy >= 100){ LF.sleep = 0; ev.push('woke'); }
-    else if (!asleep && n.energy <= 3){ LF.sleep = t; LF.auto = true; ev.push('fell'); }
+    else if (!asleep && !LF.trip && n.energy <= 3){ LF.sleep = t; LF.auto = true; ev.push('fell'); }
+    if (LF.trip && LF.poopAt && t + step >= LF.poopAt) LF.poopAt = 0;   /* в городе сходил сам */
     if (LF.poopAt && t + step >= LF.poopAt + 45 * 6e4){ LF.poops = Math.min(3, LF.poops + 1); LF.poopAt = 0; n.clean = Math.max(0, n.clean - 10); ev.push('poop'); }
     LF.fat = Math.max(0, LF.fat - 3 * h / 24);
     if (avgNeed() >= 50) LF.age += step;
@@ -2894,11 +2964,23 @@ function simulate(to){
         LF.graves = (LF.graves || []).concat([{ name:LF.name, days:ageDays() + 1, at:t + step }]).slice(-20);
         LF.sleep = 0; ev.push('dead');
       } else { LF.hosp = t + step + 24 * H_MS; LF.sleep = 0; ev.push('hosp'); }
+      LF.trip = null;
     }
+    if (LF.trip && t + step >= LF.trip.until){ finishTrip(); ev.push('tripEnd'); }
     t += step;
   }
   LF.t = Math.max(LF.t || 0, to);
   return ev;
+}
+function finishTrip(){
+  const p = PLACES.find(x => x.id === LF.trip.id), n = LF.n;
+  LF.trip = null;
+  if (!p) return;
+  for (const k in p.eff) n[k] = clamp(n[k] + p.eff[k], 0, 100);
+  if (p.fat) LF.fat = clamp(LF.fat + p.fat, 0, 100);
+  if (p.str) LF.str = Math.min(30, (LF.str || 0) + p.str);
+  if (p.pay) LF.coins += p.pay;
+  LIFE.tripMsg = { e:p.e, id:p.id, text:p.kind === 'work' ? `${LF.name} вернулся с работы: +${p.pay} 🌻` : `${LF.name} вернулся: ${p.done}` };
 }
 function discharge(){
   LF.hosp = 0; Object.assign(LF.n, { food:70, energy:80, clean:85, fun:50, health:70 });
@@ -2925,6 +3007,7 @@ function lifeTick(){
   if (S.started && LF.sick && !LF.sleep && !lifeAway() && !GAME.on && !S.trans && !S.carry && c - LIFE.coughAt > 26000){
     LIFE.coughAt = c; setTrans('sneeze', 2500, c);
   }
+  if (Date.now() - LIFE.saveAt > 5 * 60000) LIFE.dirty = true;   /* возраст в таблице свежий */
   if (LIFE.dirty && Date.now() - LIFE.saveAt > 60000){ LIFE.saveAt = Date.now(); lifePut(); }
 }
 function lifeEvent(e){
@@ -2938,6 +3021,11 @@ function lifeEvent(e){
   else if (e === 'woke' && S.started) say('Выспался! ☀️');
   else if (e === 'fell' && S.started) toast('Он так устал, что уснул прямо тут 😴', 3000);
   else if (e === 'dead'){ SFX.sigh(); buzz('heavy'); }
+  else if (e === 'tripEnd' && LIFE.tripMsg){
+    const m = LIFE.tripMsg; LIFE.tripMsg = null; ovKey = null;
+    notice(m.e, m.text, 3800); SFX.chime(); buzz('ok');
+    if (m.id === 'club' && S.started) setTimeout(() => setTrans('dance', 4200, clock()), 600);
+  }
 }
 function grewUp(k){
   const st = STAGES[stIdx(k)];
@@ -3008,6 +3096,7 @@ roomsEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   audioInit(); buzz('sel');
   if (b.id === 'shopBtn'){ openShop(); return; }
+  if (b.id === 'cityBtn'){ openCity(); return; }
   setRoom(b.dataset.r);
 });
 function trayBtn(e, cnt, label, fn, glow){
@@ -3052,6 +3141,7 @@ function eatItem(it, now){
   for (const k in e) n[k] = clamp(n[k] + e[k], 0, 100);
   if (it.fat) LF.fat = Math.min(100, LF.fat + it.fat);
   if (it.toilet && !LF.poopAt) LF.poopAt = lifeNow() + 2.5 * H_MS;
+  if (e.food) noteAct('eat');
   S.chewUntil = now + 1100; S.lastAct = now; SFX.crunch(); SP.chL.v += 1.5; SP.chR.v += 1.5; buzz('light');
   for (let i = 0; i < 4; i++) spawn('spark', 200 + rnd(-50, 50), 250 + rnd(-20, 20), { vy:rnd(-90, -40), vx:rnd(-30, 30), life:.8, vr:160 });
   if (it.cure && LF.sick){
@@ -3090,7 +3180,7 @@ function lifeFrame(dt, now){
     } else {
       S.washUntil = 0;
       LF.n.clean = S.washSoap ? 100 : Math.min(100, LF.n.clean + 30); LF.n.fun = Math.min(100, LF.n.fun + 5);
-      say(S.washSoap ? 'Чистенький ✨' : 'Без мыла не отмылся до конца 🧼');
+      say(S.washSoap ? 'Чистенький ✨' : 'Без мыла не отмылся до конца 🧼'); noteAct('wash');
       for (let i = 0; i < 6; i++) spawn('spark', 200 + rnd(-110, 110), rnd(120, 420), { vy:rnd(-60, -20), life:.9, vr:200 });
       lifeChanged();
     }
@@ -3098,7 +3188,7 @@ function lifeFrame(dt, now){
   if (S.doorUntil && now > S.doorUntil){
     S.doorUntil = 0; doorEl.hidden = true;
     LF.poopAt = 0; LF.n.fun = Math.min(100, LF.n.fun + 6);
-    hiss({ ff:900, ff2:300, t:1.1, vol:.14, a:.05 }); say('Фух, полегчало 😌'); SP.bounce.v -= 120;
+    hiss({ ff:900, ff2:300, t:1.1, vol:.14, a:.05 }); say('Фух, полегчало 😌'); SP.bounce.v -= 120; noteAct('toilet');
     lifeChanged();
   }
 }
@@ -3124,7 +3214,7 @@ function lamp(){
   if (LF.sleep){ lifeWake(true); return; }
   if (LF.n.energy > 85){ say(pick(['Не хочу спать!', 'Я бодрый! 💪'])); return; }
   LF.sleep = lifeNow(); LF.auto = false; S.trans = null; S.carry = null;
-  enterMood('sleep', clock()); SFX.yawn(); buzz('sel');
+  enterMood('sleep', clock()); SFX.yawn(); buzz('sel'); noteAct('sleep');
   lifeChanged();
 }
 function lifeWake(byUser){
@@ -3151,7 +3241,7 @@ function ovCard(e, title, text, btnText, fn, disabled){
 }
 function renderOverlay(){
   const now = lifeNow();
-  const k = LF.dead ? 'dead' : LF.hosp ? 'hosp:' + Math.ceil((LF.hosp - now) / 6e4) + ':' + (LF.coins >= HOSP_OUT) : LF.vac ? 'vac:' + Math.ceil((LF.vac - now) / 6e4) : '';
+  const k = LF.dead ? 'dead' : LF.trip ? 'trip:' + Math.ceil((LF.trip.until - now) / 6e4) : LF.hosp ? 'hosp:' + Math.ceil((LF.hosp - now) / 6e4) + ':' + (LF.coins >= HOSP_OUT) : LF.vac ? 'vac:' + Math.ceil((LF.vac - now) / 6e4) : '';
   if (k === ovKey) return; ovKey = k;
   if (!k){ ovEl.hidden = true; return; }
   ovEl.hidden = false;
@@ -3159,7 +3249,20 @@ function renderOverlay(){
     'В хардкоре без ухода хомяк умирает по-настоящему. Семки и покупки остались у тебя.', 'Новый малыш 🐣', () => openBirth());
   else if (LF.hosp) ovCard('🏥', `${LF.name} в больнице`, `Без ухода он сильно заболел. Вернётся через ${leftTxt(LF.hosp - now)}.`,
     `Забрать сейчас · ${HOSP_OUT} 🌻`, hospOut, LF.coins < HOSP_OUT);
+  else if (LF.trip){
+    const p = PLACES.find(x => x.id === LF.trip.id) || PLACES[0];
+    ovCard(p.e, `${LF.name} ${p.t}`, `Вернётся через ${leftTxt(LF.trip.until - now)}.` + (p.pay ? ` Принесёт ${p.pay} 🌻.` : ''), 'Вернуть домой', tripCancel);
+    const bar = document.createElement('div'); bar.className = 'lo-bar'; const u = document.createElement('u');
+    u.style.width = Math.round(clamp((now - LF.trip.start) / (LF.trip.until - LF.trip.start), 0, 1) * 100) + '%'; bar.appendChild(u);
+    const card = ovEl.querySelector('.lo-card'); card.insertBefore(bar, card.querySelector('.big-btn'));
+  }
   else ovCard('🏡', `${LF.name} отдыхает на даче`, `Шкалы не падают. Вернётся через ${leftTxt(LF.vac - now)}.`, 'Забрать домой', vacBack);
+}
+function tripCancel(){
+  const p = LF.trip && PLACES.find(x => x.id === LF.trip.id);
+  LF.trip = null; LF.t = lifeNow(); ovKey = null;
+  toast(p && p.kind === 'work' ? 'Ушёл с работы раньше — без зарплаты' : 'Вернулся раньше — за вход не вернули', 2600);
+  lifeChanged();
 }
 function hospOut(){
   if (LF.coins < HOSP_OUT){ toast(`Нужно ${HOSP_OUT} 🌻`, 2000); return; }
@@ -3172,6 +3275,52 @@ function goVac(days){
   lifeSheetEl.hidden = true; toast(`${LF.name} уехал на дачу 🏡`, 2600); lifeChanged();
 }
 function vacBack(){ LF.vac = 0; LF.t = lifeNow(); ovKey = null; toast('С возвращением! 🏠', 2200); SFX.squeak(1.1, 2); lifeChanged(); }
+
+/* ---------- город: работа и отдых ---------- */
+const cityEl = $('#city');
+function placeLock(p){
+  if (p.from && stIdx(stageOf().k) < stIdx(p.from)) return `с возраста «${STAGES[stIdx(p.from)].name}»`;
+  if (p.needStr && (LF.str || 0) < p.needStr) return `нужна сила ${p.needStr} 💪`;
+  return '';
+}
+function renderCity(){
+  $('#cityStats').textContent = `У тебя ${LF.coins} 🌻, сила ${LF.str || 0} 💪. Пока он в городе, гладить и кормить нельзя — шкалы идут как обычно.`;
+  [['cityWork', 'work'], ['cityFun', 'fun']].forEach(([id, kind]) => {
+    const box = $('#' + id); box.textContent = '';
+    PLACES.filter(p => p.kind === kind).forEach(p => {
+      const lock = placeLock(p);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'wcard' + (lock ? ' locked' : '');
+      const a = document.createElement('span'); a.className = 'we'; a.textContent = p.e;
+      const nm = document.createElement('span'); nm.className = 'wn'; nm.textContent = p.name;
+      const ws = document.createElement('span'); ws.className = 'ws'; ws.textContent = lock || p.t;
+      const wp = document.createElement('span'); wp.className = 'wp'; wp.textContent = `${p.h} ч · ` + (p.pay ? `+${p.pay} 🌻` : `${p.price} 🌻`);
+      b.append(a, nm, ws, wp); b.addEventListener('click', () => goPlace(p)); box.appendChild(b);
+    });
+  });
+  $('#cityVac').querySelectorAll('button').forEach(b => { b.disabled = lifeAway(); });
+}
+function openCity(){ renderCity(); cityEl.hidden = false; }
+function goPlace(p){
+  if (lifeAway()) return;
+  const lock = placeLock(p);
+  if (lock){ toast(`🔒 ${p.e} ${p.name}: ${lock}`, 2600); return; }
+  if (LF.sick){ toast('Он болеет — сначала вылечи 💊', 2600); return; }
+  if (LF.n.food < 20){ toast('Он голодный — сначала покорми 🍲', 2600); return; }
+  const needE = p.id === 'pc' ? 10 : 25;
+  if (LF.n.energy < needE){ toast('Нет сил — уложи его поспать 💡', 2600); return; }
+  if (p.price && LF.coins < p.price){ toast(`Не хватает семок: нужно ${p.price} 🌻`, 2600); return; }
+  if (LF.sleep) LF.sleep = 0;
+  if (p.price) LF.coins -= p.price;
+  const now = lifeNow();
+  LF.trip = { id:p.id, start:now, until:now + p.h * H_MS };
+  cityEl.hidden = true; ovKey = null; S.carry = null;
+  audioInit(); SFX.squeak(1.2, 2); buzz('ok');
+  noteAct('trip'); lifeChanged();
+}
+$('#cityClose').addEventListener('click', () => { cityEl.hidden = true; });
+cityEl.addEventListener('click', e => { if (e.target === cityEl) cityEl.hidden = true; });
+$('#cityVac').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled){ cityEl.hidden = true; goVac(+b.dataset.d); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cityEl.hidden = true; });
 
 /* ---------- магазин ---------- */
 let shopTab = 'food';
@@ -3269,6 +3418,7 @@ function renderLifeSheet(){
     r.append(a, b, em); rows.appendChild(r);
   });
   const txt = (a, b) => { const r = document.createElement('div'); r.className = 'lrow txt'; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; r.append(x, y); rows.appendChild(r); };
+  txt('💪 Сила', `${LF.str || 0}` + ((LF.str || 0) < 5 ? ' — качай в зале (🏙️ Город)' : ''));
   txt('⚖️ Вес', LF.fat > 60 ? 'толстячок — меньше пиццы' : LF.fat > 25 ? 'пузико' : 'в форме');
   txt('🤒 Болезнь', LF.sick === 2 ? 'сильно болеет — нужен врач 🩺' : LF.sick ? 'простыл — 💊 или 🍵' : 'здоров');
   txt('🚽 Туалет', LF.poops ? `кучки на полу: ${LF.poops} — убери в комнате` : needToilet() ? 'хочет — отнеси в ванную' : 'всё ок');
@@ -3427,7 +3577,7 @@ window.hamster = {
   life:{
     state:() => ({ stage:stageOf().k, age:ageDays(), n:Object.assign({}, LF.n), coins:LF.coins, inv:Object.assign({}, LF.inv), sick:LF.sick, sleep:!!LF.sleep,
                    poopAt:LF.poopAt, poops:LF.poops, hosp:LF.hosp, vac:LF.vac, dead:!!LF.dead, fat:+LF.fat.toFixed(1), scale:+AGE.cur.toFixed(3), room:ROOM,
-                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
+                   named:!!LF.named, hard:!!LF.hard, name:LF.name, own:(LF.own || []).slice(), trip:LF.trip ? LF.trip.id : null, str:LF.str || 0, toilet:needToilet(), graves:(LF.graves || []).length, cls:svg.getAttribute('class') }),
     skip(ms){ LIFE.skip += ms; lifeTick(); },
     set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
     grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
