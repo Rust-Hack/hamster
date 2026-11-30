@@ -509,7 +509,7 @@
     <div class="sheet-head"><h2 id="birthTitle">У тебя родился хомячок!</h2></div>
     <p class="stats">Корми, мой, укладывай спать — и он вырастет в настоящего Хамстера. Как назовёшь?</p>
     <form id="birthForm" autocomplete="off">
-      <div class="name-row"><input id="birthName" maxlength="16" placeholder="Имя, 2–16 букв" enterkeyhint="go" aria-label="Имя хомячка"></div>
+      <div class="name-row"><input id="birthName" maxlength="16" placeholder="Имя, 2–16 букв" enterkeyhint="go" aria-label="Имя хомячка"><button type="button" class="dice" id="birthDice" aria-label="Другое имя">🎲</button></div>
       <label class="hard-row"><input type="checkbox" id="birthHard"><span><b>💀 Хардкор.</b> Если долго не ухаживать, умрёт по-настоящему. Без хардкора попадёт в больницу.</span></label>
       <button type="submit" class="big-btn" id="birthGo">Забрать малыша 🍼</button>
     </form>
@@ -1178,7 +1178,7 @@ const MOODS = {
   cute:     { name:'Милый',      e:'🥺', eye:'open', lid:0, tilt:-.35, big:1, bl:[-6,-3], br:[-6,-3], mouth:'smile', blush:.95,
               say:['Я булочка','Хи-хи','Мои щёчки!'], hint:'Погладь щёчки' },
   love:     { name:'Влюблённый', e:'😍', eye:'heart', bl:[-6,-2], br:[-6,-2], mouth:'grin', blush:.95,
-              say:['Ты мой лучший друг','Обожаю тебя','Не уходи!'], hint:'Гладь долго и нежно, без остановки' },
+              say:['Ты мой лучший друг','Обожаю тебя','Не уходи!','Люблю не могу — сандали куплю','Люблю её… то есть тебя'], hint:'Гладь долго и нежно, без остановки' },
   laugh:    { name:'Ржёт',       e:'🤣', eye:'squeeze', bl:[-8,-2], br:[-8,-2], mouth:'laugh', blush:.7,
               say:['Ха-ха, щекотно!','Хи-хи-хи!','Ай, не могу!'], hint:'Потри пузо, там щекотно' },
   bliss:    { name:'Кайфует',    e:'😌', eye:'closed', bl:[-3,-3], br:[-3,-3], mouth:'smile', blush:.55,
@@ -1840,6 +1840,9 @@ function firstTouch(hideHint){
       store.set('hamster.nyHello', todayKey());
       const n = daysToNY();
       setTimeout(() => say(n > 0 && n < 60 ? `С наступающим! 🎄 До Нового года ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'С Новым годом! 🎄'), 700);
+    } else if (LF.named && !LF.sleep && !lifeAway()){
+      const h = new Date().getHours();
+      quip(LIFE.awayMs > 8 * H_MS ? 'back_long' : h >= 5 && h < 11 ? 'hello_morning' : h < 18 && h >= 11 ? 'hello_day' : h >= 18 && h < 23 ? 'hello_evening' : 'hello_night', 700);
     }
   }
   if (hideHint) hintEl.classList.add('off');
@@ -2006,7 +2009,7 @@ function eatSeed(now){
 function spitSeeds(now){
   S.spitAt = 0;
   const n = S.seeds; S.seeds = 0;
-  say('Тьфу! Перебор'); SFX.spit(); SP.squash.v -= 3; SP.chL.v -= 4; SP.chR.v -= 4;
+  quip('spit'); SFX.spit(); SP.squash.v -= 3; SP.chL.v -= 4; SP.chR.v -= 4;
   for (let i = 0; i < n; i++){
     spawn('seed', 200 + rnd(-6, 6), 258, { vx:rnd(-280, 280), vy:rnd(-260, 60), g:200, life:rnd(.8, 1.2), rot:rnd(0, 360), vr:rnd(-720, 720), s:1.2, grow:1.8 });
   }
@@ -2789,7 +2792,7 @@ function buzz(kind){
   if (TG.on){
     const h = TG.app.HapticFeedback; if (!h) return;
     try { if (kind === 'ok') h.notificationOccurred('success'); else if (kind === 'sel') h.selectionChanged(); else h.impactOccurred(kind || 'light'); } catch (_) {}
-  } else if (navigator.vibrate && kind !== 'sel'){
+  } else if (navigator.vibrate && kind !== 'sel' && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)){
     try { navigator.vibrate(kind === 'ok' ? [18, 40, 18] : kind === 'heavy' ? 30 : 10); } catch (_) {}
   }
 }
@@ -2881,6 +2884,70 @@ if (/tgWebAppData=/.test(location.hash + location.search)){
   }
 }
 
+/* ---------- угарные реплики: что и когда он говорит ---------- */
+const QUIPS = {
+  /* фразы, которые понравились Глебу, повторены дважды — выпадают чаще */
+  hello_morning: ['Доброе утро! Где мой завтрак?', 'Доброе утро! Где мой завтрак?', 'Утро доброе, чина 👋', 'Я проснулся. Это уже подвиг', 'Кофе мне! Ну или семки'],
+  hello_day:     ['Санчи! 👋', 'Здарова, бро 👊', 'О, явился, не запылился', 'Я тут без тебя чуть с дивана не упал', 'Ты где пропадал? В школе, что ли?'],
+  hello_evening: ['Вечер в хату 🌙', 'Санчи, вечерочка!', 'Ну что, рассказывай, как день', 'Самое время пожрать и полежать'],
+  hello_night:   ['Опять до трёх ночи в телефоне?', 'Опять до трёх ночи в телефоне?', 'Ты чего не спишь? Мамке скажу', 'Ночь. Хомяк. Ты. Подозрительно'],
+  back_long:     ['Где ты был?! Я думал, ты меня продал', 'Где ты был?! Я думал, ты меня продал', 'Я уже записку писал: «Не ищите»', 'Ещё бы день — и ушёл бы к соседям',
+                  'О, живой! А я уже в розыск подал', 'Пока тебя не было, я научился грустить', 'Я тут с голоду пух, а ты гуляешь'],
+  eat_meal:      ['Как у мамы! 😋', 'Первое, второе и компот', 'Вот это я понимаю — обед', 'Ммм, бульбочка 🥔'],
+  eat_treat:     ['Ещё кусок — и пуховик не застегнётся', 'Пицца — это любовь 🍕', 'Диета с понедельника. С какого — не скажу', 'Люблю не могу — сандали куплю 🍕'],
+  eat_milk:      ['Усы в молоке, но я счастлив', 'Молочко — сила!', 'Мууу… ой, это не я'],
+  eat_coffee:    ['Глаз задёргался — значит работает', 'Без кофе я не хомяк', 'Теперь я слышу время'],
+  eat_boost:     ['Я вижу звуки 👀', 'ВЖУХ ⚡ Сердце как сабвуфер', 'Могу пробежать марафон. Не буду'],
+  eat_tea:       ['Как у бабушки на даче', 'С малиной — по-взрослому', 'Чай пью — болезнь бью'],
+  eat_pill:      ['Фу, горькая', 'Если что — я был храбрым', 'Клянись, что это витаминка'],
+  full:          ['Ещё ложку — и меня укатят', 'Я сейчас лопну', 'Не лезет больше 🙅', 'Я не толстый, я пушистый'],
+  cured:         ['Я снова живой! 💪', 'Здоров как бык. Как хомяк-бык', 'Врачи не понадобятся'],
+  sick:          ['Напиши в школу, что я заболел', 'Я умираю… ну почти', 'Вызови врача, только не уколы!', 'Апчхи! Это аллергия на работу'],
+  shower_start:  ['Только не в глаза!', 'Только не в глаза!', 'Пою в душе 🎤 ла-ла-ла', 'Холодная! Холодная! А, норм'],
+  shower_done:   ['Блестю, как новый айфон', 'Блестю, как новый айфон', 'Пахну как весна 🌸', 'Чистый, как совесть после контрольной'],
+  toilet_need:   ['Это не учебная тревога 🚨', 'Это не учебная тревога 🚨', 'Срочно в туалет! 🚽', 'Ещё минута — и будет поздно', 'Код коричневый!'],
+  toilet_done:   ['Как заново родился', 'Минус килограмм', 'Фух, полегчало 😌', 'Газетку можно забрать'],
+  poop:          ['Это не я. Это кот', 'Это не я. Это кот', 'Ой… не успел 😳', 'Я ничего не видел'],
+  poop_clean:    ['Ты настоящий друг', 'Спасибо! 😅', 'Об этом никому. Клянись'],
+  sleep:         ['Если что — я сплю, а не умер', 'Сладких снов мне 😴', 'Не храплю. Это холодильник', 'Я на минутку. На восемь часов',
+                  'Разбудишь — укушу 😴', 'Тсс… считаю семки вместо овец'],
+  woke:          ['Выспался как король', 'Доброе утро! ☀️', 'Я снова в строю', 'Мне снилась пицца. Это знак'],
+  born:          ['Пи-пи! 🍼', 'Ой, где я?', 'Мама?.. А, это ты', 'Санчи! Я родился'],
+  grow_school:   ['Я в первый класс! 🎒', 'Буквы выучил, теперь хочу каникулы', 'Дневник не покажу'],
+  grow_teen:     ['Не заходи без стука!', 'Мне нужен свой телефон. Срочно', 'Вы меня не понимаете!'],
+  grow_adult:    ['Я взрослый! Где моя ипотека?', 'Теперь мне можно в «Мяту» 🪩', 'Пора жениться? Шучу. Наверное'],
+  buy:           ['Я модный как никогда 😎', 'Самый стильный на районе', 'Нищий, но красивый', 'Люблю не могу — сандали куплю'],
+  spit:          ['Щёки не резиновые!', 'Склад закрыт на переучёт 🚫', 'Забирай обратно, я лопну', 'Всё, я наелся на неделю'],
+  nomoney:       ['Нищий 🥲', 'Мы что, бедные?', 'Я нищий, но гордый'],
+  go_flyers:     ['Пошёл раздавать бумажки', 'Возьмите листовочку! Ну пожалуйста'],
+  go_courier:    ['Доставка за 15 минут! 🛴', 'Погнал на самокате', 'Курьер — это не работа, это скорость'],
+  go_admin:      ['Кто опять пролил колу на клаву?', 'Пошёл админить, не скучай', 'Если что, я за третьим компом'],
+  go_coach:      ['Сегодня день ног 💪', 'Пошёл делать из людей качков'],
+  go_gym:        ['Пошёл качать банки 💪', 'Лето близко… ну, когда-нибудь', 'Если не вернусь — я на беговой'],
+  go_pc:         ['Пошёл нагибать нубов 🎮', 'Пошёл нагибать нубов 🎮', 'Катку в кс и домой', 'Катку в кс и домой', 'Я в компы, к ужину буду', 'Если что — я на миде'],
+  go_club:       ['Пошёл в «Мяту» — танцевать! 🪩', 'Я король танцпола', 'Если что — я в «Мяте», а не на работе'],
+  back_work:     ['Начальник ворчит, но денег дал', 'Начальник ворчит, но денег дал', 'Работа не волк… но я устал', 'Заработал на семки — жить можно'],
+  back_flyers:   ['Заработал как нищий, но с улыбкой', 'Ноги гудят, листовки кончились', 'Начальник ворчит, но денег дал'],
+  back_gym:      ['Посмотри на мои бицухи!', 'Ноги не ходят, но я красавчик', 'Я тренировался. Теперь я машина'],
+  back_pc:       ['Проиграл, но тиммейты виноваты', 'Проиграл, но тиммейты виноваты', 'Я затащил катку!', 'Меня забанили. Ни за что!', 'Одна катка превратилась в пять', 'Эйс с пистолета, ты бы видел!'],
+  back_club:     ['Ноги отваливаются', 'Протанцевал до закрытия', 'Она хрюкает, когда смеётся. Люблю её'],
+  idle:          ['Она хрюкает', 'Она пукает', 'Люблю её', 'Люблю не могу — сандали куплю', 'Клянись', 'Санчи!', 'Санчи, ты где?',
+                  'Купи мне айфон. Шучу. Нет, не шучу', 'Сегодня я — легенда', 'Я в зале. В мыслях', 'Кто съел мои семки? Я съел',
+                  'Я нищий, но гордый', 'А ты знал, что хомяки не потеют?', 'Скинь меня друзьям — пусть завидуют', 'Мечтаю о машине. И о пицце',
+                  'Кто тут самый милый? Я', 'Погладь, не стесняйся', 'Скучно… сводишь в Город?', 'Хочу в «Мяту». Срочно', 'Я не толстый, это пуховик']
+};
+function quip(k, delay){ const a = QUIPS[k]; if (!a || !a.length) return; const go = () => say(pick(a)); if (delay) setTimeout(go, delay); else go(); }
+const quipText = k => QUIPS[k] ? pick(QUIPS[k]) : '';
+/* смешные имена для малыша (кубик 🎲 в окне рождения) */
+const HAM_NAMES = ['Пельмень','Сухарик','Бублик','Кексик','Батон','Пончик','Шуршик','Жорик','Хомяч','Бульбаш','Валера','Толик','Чебурек','Пирожок','Семён','Шаурмен'];
+function randomHamName(){
+  for (let i = 0; i < 30; i++){
+    const n = Math.random() < .5 ? pick(HAM_NAMES) : `${pick(NICK_A)} ${pick(NICK_B)}`;
+    if (n.length <= 16 && !badName(n)) return n;
+  }
+  return pick(HAM_NAMES);
+}
+
 /* ---------- Живой Хамстер (этап 1): шкалы, рост, семки, дом ----------
    Время настоящее: закрыл игру — шкалы всё равно идут, при входе досчитываем.
    Состояние — в localStorage и в базе (таблица hamster_life), сервер проверяет семки и возраст. */
@@ -2934,6 +3001,8 @@ function newLife(kind, o = {}){
 let LF = store.get(LKEY, null);
 if (!LF || LF.v !== 1 || !LF.n){ LF = newLife(veteran() ? 'adult' : 'baby'); LIFE.fresh = true; }
 if (!LF.own) LF.own = [];
+LIFE.awayMs = lifeNow() - (LF.t || lifeNow());   /* сколько не заходил — для «Где ты был?!» */
+LIFE.nextQuip = 0;
 const ageDays = () => Math.floor((LF.age || 0) / D_MS);
 function stageOf(){ const d = ageDays(); let st = STAGES[0]; STAGES.forEach(x => { if (d >= x.from) st = x; }); return st; }
 const stIdx = k => STAGES.findIndex(x => x.k === k);
@@ -3005,7 +3074,7 @@ function finishTrip(){
   if (p.fat) LF.fat = clamp(LF.fat + p.fat, 0, 100);
   if (p.str) LF.str = Math.min(30, (LF.str || 0) + p.str);
   if (p.pay) LF.coins += p.pay;
-  LIFE.tripMsg = { e:p.e, id:p.id, text:p.kind === 'work' ? `${LF.name} вернулся с работы: +${p.pay} 🌻` : `${LF.name} вернулся: ${p.done}` };
+  LIFE.tripMsg = { e:p.e, id:p.id, text:(p.kind === 'work' ? `${LF.name} вернулся с работы: +${p.pay} 🌻` : `${LF.name} вернулся: ${p.done}`) + ` — «${quipText(QUIPS['back_' + p.id] ? 'back_' + p.id : 'back_work')}»` };
 }
 function discharge(){
   LF.hosp = 0; Object.assign(LF.n, { food:70, energy:80, clean:85, fun:50, health:70 });
@@ -3027,23 +3096,27 @@ function lifeTick(){
   if (ev.length) lifeChanged(); else { store.set(LKEY, LF); renderLife(); }
   const c = clock();
   if (S.started && !LF.sleep && !lifeAway() && !GAME.on && c - LIFE.sayAt > 30000 && needToilet()){
-    LIFE.sayAt = c; say(pick(['Хочу в туалет! 🚽', 'Где тут туалет?!', 'Срочно в ванную 🚽']));
+    LIFE.sayAt = c; quip('toilet_need');
   }
   if (S.started && LF.sick && !LF.sleep && !lifeAway() && !GAME.on && !S.trans && !S.carry && c - LIFE.coughAt > 26000){
     LIFE.coughAt = c; setTrans('sneeze', 2500, c);
+  }
+  if (!LIFE.nextQuip) LIFE.nextQuip = c + rnd(40000, 70000);
+  else if (S.started && c > LIFE.nextQuip && S.mood === 'neutral' && !S.trans && !LF.sleep && !lifeAway() && !GAME.on && c - S.lastAct > 3000){
+    LIFE.nextQuip = c + rnd(70000, 130000); quip('idle');
   }
   if (Date.now() - LIFE.saveAt > 5 * 60000) LIFE.dirty = true;   /* возраст в таблице свежий */
   if (LIFE.dirty && Date.now() - LIFE.saveAt > 60000){ LIFE.saveAt = Date.now(); lifePut(); }
 }
 function lifeEvent(e){
   if (e === 'granny') notice('👵', `Тебя долго не было, и ${LF.name} пожил у бабушки. Она откормила его пирожками 🥧`, 5200);
-  else if (e === 'sick'){ say('Что-то мне плохо 🤒'); toast('Он заболел: дай 💊 таблетку или 🍵 чай на кухне', 3600); }
+  else if (e === 'sick'){ quip('sick'); toast('Он заболел: дай 💊 таблетку или 🍵 чай на кухне', 3600); }
   else if (e === 'sicker') toast('Ему совсем плохо — нужен врач 🩺 (Магазин → Аптека)', 3800);
   else if (e === 'hosp'){ toast(`${LF.name} попал в больницу 🚑`, 3600); SFX.growl(); }
   else if (e === 'hospOut') toast(`${LF.name} вернулся из больницы 🏠`, 3000);
   else if (e === 'vacEnd') toast(`${LF.name} вернулся с дачи 🏡`, 3000);
-  else if (e === 'poop' && S.started) say('Ой… не успел 😳');
-  else if (e === 'woke' && S.started) say('Выспался! ☀️');
+  else if (e === 'poop' && S.started) quip('poop');
+  else if (e === 'woke' && S.started) quip('woke');
   else if (e === 'fell' && S.started) toast('Он так устал, что уснул прямо тут 😴', 3000);
   else if (e === 'dead'){ SFX.sigh(); buzz('heavy'); }
   else if (e === 'tripEnd' && LIFE.tripMsg){
@@ -3056,6 +3129,7 @@ function grewUp(k){
   const st = STAGES[stIdx(k)];
   AGE.snap = false;
   setTimeout(() => { notice(st.e, `${LF.name} подрос! Теперь он ${st.name}`, 3600); SFX.fanfare(); confetti(); buzz('ok'); }, 500);
+  quip('grow_' + k, 4300);
 }
 function notice(e, text, ms = 3000){
   giftPop.querySelector('.gp-e').textContent = e; giftPop.querySelector('.gp-t').textContent = text;
@@ -3152,7 +3226,7 @@ function useItem(id, btn){
   if (!it || !(LF.inv[id] > 0) || lifeAway()) return;
   if (LF.sleep){ toast('Тсс, он спит 😴', 1800); return; }
   if (it.from && stIdx(stageOf().k) < stIdx(it.from)){ say('Мне такое рано 🙅'); return; }
-  if (it.eff && it.eff.food && LF.n.food >= 96){ say('Не лезет больше 🙅'); return; }
+  if (it.eff && it.eff.food && LF.n.food >= 96){ quip('full'); return; }
   if (S.flights.length >= 3) return;
   LF.inv[id]--;
   const r = (btn || seedBtn).getBoundingClientRect(), p = toHam(toSvg(r.left + r.width / 2, r.top + r.height / 2));
@@ -3170,11 +3244,10 @@ function eatItem(it, now){
   S.chewUntil = now + 1100; S.lastAct = now; SFX.crunch(); SP.chL.v += 1.5; SP.chR.v += 1.5; buzz('light');
   for (let i = 0; i < 4; i++) spawn('spark', 200 + rnd(-50, 50), 250 + rnd(-20, 20), { vy:rnd(-90, -40), vx:rnd(-30, 30), life:.8, vr:160 });
   if (it.cure && LF.sick){
-    if (LF.sick === 1 && Math.random() < it.cure){ LF.sick = 0; setTimeout(() => { say('Мне лучше! 💪'); SFX.chime(); }, 900); }
+    if (LF.sick === 1 && Math.random() < it.cure){ LF.sick = 0; setTimeout(() => { quip('cured'); SFX.chime(); }, 900); }
     else if (LF.sick === 2) setTimeout(() => toast('Не помогает — нужен врач 🩺 (Магазин → Аптека)', 3600), 900);
     else setTimeout(() => say('Чуть полегчало…'), 900);
-  } else if (it.id === 'boost') setTimeout(() => say('Бодрячок! ⚡ Но живот болит…'), 700);
-  else if (e.food) setTimeout(() => say(pick(['Ням-ням!', 'Вкуснотища 😋', 'Спасибо!'])), 700);
+  } else quip(QUIPS['eat_' + it.id] ? 'eat_' + it.id : 'eat_meal', 700);
   lifeChanged();
 }
 function shower(){
@@ -3183,7 +3256,7 @@ function shower(){
   const now = clock(); if (S.washUntil > now) return;
   S.washSoap = LF.inv.soap > 0; if (S.washSoap) LF.inv.soap--;
   S.washUntil = now + 2600; S.washAcc = 0; S.carry = null;
-  setTrans('wash', 2600, now); hiss({ ff:3000, ft:'bandpass', t:2.4, vol:.07, a:.2 });
+  setTrans('wash', 2600, now); hiss({ ff:3000, ft:'bandpass', t:2.4, vol:.07, a:.2 }); quip('shower_start', 300);
   lifeChanged();
 }
 function toilet(){
@@ -3205,7 +3278,7 @@ function lifeFrame(dt, now){
     } else {
       S.washUntil = 0;
       LF.n.clean = S.washSoap ? 100 : Math.min(100, LF.n.clean + 30); LF.n.fun = Math.min(100, LF.n.fun + 5);
-      say(S.washSoap ? 'Чистенький ✨' : 'Без мыла не отмылся до конца 🧼'); noteAct('wash');
+      if (S.washSoap) quip('shower_done'); else say('Без мыла не отмылся до конца 🧼'); noteAct('wash');
       for (let i = 0; i < 6; i++) spawn('spark', 200 + rnd(-110, 110), rnd(120, 420), { vy:rnd(-60, -20), life:.9, vr:200 });
       lifeChanged();
     }
@@ -3213,7 +3286,7 @@ function lifeFrame(dt, now){
   if (S.doorUntil && now > S.doorUntil){
     S.doorUntil = 0; doorEl.hidden = true;
     LF.poopAt = 0; LF.n.fun = Math.min(100, LF.n.fun + 6);
-    hiss({ ff:900, ff2:300, t:1.1, vol:.14, a:.05 }); say('Фух, полегчало 😌'); SP.bounce.v -= 120; noteAct('toilet');
+    hiss({ ff:900, ff2:300, t:1.1, vol:.14, a:.05 }); quip('toilet_done'); SP.bounce.v -= 120; noteAct('toilet');
     lifeChanged();
   }
 }
@@ -3226,7 +3299,7 @@ function tapPoop(){
       LF.poops--;
       const h = toHam({ x, y:y - 14 });
       for (let j = 0; j < 7; j++) spawn('spark', h.x + rnd(-20, 20), h.y + rnd(-14, 10), { vy:rnd(-90, -40), vx:rnd(-40, 40), life:.8, vr:200 });
-      SFX.chime(); buzz('ok'); say(pick(['Спасибо! 😅', 'Ой, неловко…', 'Чистота!']));
+      SFX.chime(); buzz('ok'); quip('poop_clean');
       LF.n.clean = Math.min(100, LF.n.clean + 5); lifeChanged();
       return true;
     }
@@ -3239,7 +3312,7 @@ function lamp(){
   if (LF.sleep){ lifeWake(true); return; }
   if (LF.n.energy > 85){ say(pick(['Не хочу спать!', 'Я бодрый! 💪'])); return; }
   LF.sleep = lifeNow(); LF.auto = false; S.trans = null; S.carry = null;
-  enterMood('sleep', clock()); SFX.yawn(); buzz('sel'); noteAct('sleep');
+  enterMood('sleep', clock()); SFX.yawn(); buzz('sel'); noteAct('sleep'); quip('sleep', 500);
   lifeChanged();
 }
 function lifeWake(byUser){
@@ -3247,7 +3320,7 @@ function lifeWake(byUser){
   const early = LF.n.energy < 60, now = clock();
   LF.sleep = 0;
   if (byUser && early){ LF.n.fun = Math.max(0, LF.n.fun - 5); setTrans('grumpy', 3200, now); }
-  else { enterMood(baseMood(), now); say('Доброе утро! ☀️'); }
+  else { enterMood(baseMood(), now); quip('woke'); }
   lifeChanged();
 }
 lampBtn.addEventListener('click', lamp);
@@ -3333,13 +3406,14 @@ function goPlace(p){
   if (LF.n.food < 20){ toast('Он голодный — сначала покорми 🍲', 2600); return; }
   const needE = p.id === 'pc' ? 10 : 25;
   if (LF.n.energy < needE){ toast('Нет сил — уложи его поспать 💡', 2600); return; }
-  if (p.price && LF.coins < p.price){ toast(`Не хватает семок: нужно ${p.price} 🌻`, 2600); return; }
+  if (p.price && LF.coins < p.price){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${p.price} 🌻`, 2600); return; }
   if (LF.sleep) LF.sleep = 0;
   if (p.price) LF.coins -= p.price;
   const now = lifeNow();
   LF.trip = { id:p.id, start:now, until:now + p.h * H_MS };
   cityEl.hidden = true; ovKey = null; S.carry = null;
   audioInit(); SFX.squeak(1.2, 2); buzz('ok');
+  toast(`${p.e} «${quipText('go_' + p.id)}»`, 2600);
   noteAct('trip'); lifeChanged();
 }
 $('#cityClose').addEventListener('click', () => { cityEl.hidden = true; });
@@ -3387,7 +3461,7 @@ function renderShop(){
 }
 function buy(it){
   if (it.from && stIdx(stageOf().k) < stIdx(it.from)){ toast(`🔒 Только с возраста «${STAGES[stIdx(it.from)].name}»`, 2400); return; }
-  if (LF.coins < it.price){ toast(`Не хватает семок: нужно ${it.price} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
+  if (LF.coins < it.price){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${it.price} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
   LF.coins -= it.price; LF.inv[it.id] = (LF.inv[it.id] || 0) + (it.pack || 1);
   SFX.chime(); buzz('ok'); lifeChanged(); renderShop();
   toast(`${it.e} ${it.name} — ${ROOM === (it.tab === 'bath' ? 'bath' : 'kitchen') ? 'уже под рукой' : it.tab === 'bath' ? 'лежит в ванной' : 'лежит на кухне'}`, 1800);
@@ -3395,10 +3469,10 @@ function buy(it){
 function buyWear(it){
   const isBg = !WEAR_ITEMS.includes(it);
   if (!itemOpen(it)){
-    if (LF.coins < it.need.buy){ toast(`Не хватает семок: нужно ${it.need.buy} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
+    if (LF.coins < it.need.buy){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${it.need.buy} 🌻. Сыграй в 🎮 или выполни задание дня`, 3200); return; }
     LF.coins -= it.need.buy; LF.own = (LF.own || []).concat(it.id);
     store.set('hamster.seen', [...new Set([...(store.get('hamster.seen', []) || []), it.id])]);
-    SFX.fanfare(); buzz('ok'); toast(`${it.e} ${it.name} — твоё! ${isBg ? 'Фон в комнате' : 'Уже надел'} 😎`, 2400);
+    SFX.fanfare(); buzz('ok'); toast(`${it.e} ${it.name} — твоё! ${isBg ? 'Фон в комнате.' : '«' + quipText('buy') + '»'}`, 2600);
     lifeChanged();
   }
   if (isBg){ if (W.bg !== it.id) setBg(it.id); else setBg('plain'); }
@@ -3482,7 +3556,7 @@ function hatchFrame(now){
   egg.setAttribute('transform', '');
   if (!H.popped){
     H.popped = true; SFX.squeak(1.45, 3); buzz('ok');
-    setTimeout(() => say('Пи-пи! 🍼'), 300);
+    quip('born', 300);
   }
   const p = k - 2.2;
   G('eggTop').setAttribute('transform', `translate(${(-p * 160).toFixed(1)} ${(-p * 520 + p * p * 500).toFixed(1)}) rotate(${(-p * 260).toFixed(1)} 200 420)`);
@@ -3512,13 +3586,14 @@ function maybeBirth(){
 }
 function openBirth(){
   LIFE.birthShown = true;
-  birthName.value = LF.dead || LF.name === 'Хамстер' ? 'Хамстер' : LF.name;
+  birthName.value = randomHamName();
   birthHard.checked = !!LF.hard; birthMsg.textContent = '';
   birthEl.hidden = false;
 }
+$('#birthDice').addEventListener('click', () => { birthName.value = randomHamName(); birthMsg.textContent = ''; audioInit(); SFX.squeak(1.3, 1); });
 birthForm.addEventListener('submit', e => {
   e.preventDefault();
-  const v = cleanNick(birthName.value) || 'Хамстер';
+  const v = cleanNick(birthName.value) || randomHamName();
   if (v.length < 2){ birthMsg.textContent = 'Имя — от 2 до 16 букв.'; return; }
   if (badName(v)){ birthMsg.textContent = 'Такое имя не подойдёт, придумай другое 🙂'; return; }
   birthName.blur();
