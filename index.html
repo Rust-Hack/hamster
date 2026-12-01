@@ -196,6 +196,7 @@
   .tabs{display:flex;gap:6px;margin:0 0 10px}
   .tabs button{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;padding:0 4px;touch-action:manipulation}
   .tabs button.on{background:var(--accent);color:#2B1D14;border-color:transparent}
+  .tabs button{position:relative} .tabs button::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}   /* зона касания ≥ 44 px, не меняя раскладку */
   .ward-h{margin:14px 2px 8px;font-size:16px}
   .ward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .wcard{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 4px 8px;
@@ -289,6 +290,14 @@
   #lifeRows[data-tab="bars"] .lrow.txt,#lifeRows[data-tab="info"] .lrow:not(.txt){display:none}
   .graves li{display:inline;margin-right:10px}.graves li:first-child{display:block;margin:0 0 2px}
   .lrow.txt span+span{color:var(--muted)}
+  .nf-line{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px}
+  .nf-line #nfState{flex:1;min-width:0}
+  #nfBox{margin-top:-6px} #nfBox:not([hidden]) ~ #tourAgain{margin-top:4px!important}
+  @media (max-height:660px){ .lrows{gap:5px} #nfBox:not([hidden]) ~ #tourAgain{height:40px!important;margin-top:2px!important} }   /* низкий экран (375x620): «Как он?» у самого нагруженного взрослого без прокрутки */
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nf-b{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .nf-b.main{background:#FFD66B;border-color:#2B1D14;color:#2B1D14}   /* и в тёмной теме: светлый текст на жёлтом не читался */
+  #nfOffer .big-btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);height:44px;font-size:15px}
   .birth-e{font-size:64px;line-height:1.1;margin:0 0 4px}
   .hard-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:0 2px 14px;line-height:1.38;cursor:pointer}
   .hard-row input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#E58A3A}
@@ -317,6 +326,7 @@
 
   /* шапка с кнопкой качеств, «Город», поездки */
   .btns{gap:6px} .btns .icon-btn{width:40px;height:40px}
+  .btns .icon-btn{position:relative} .btns .icon-btn::after{content:'';position:absolute;inset:-2px}   /* зона касания ≥ 44 px, не меняя раскладку */
   h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28.6px;line-height:28.6px}   /* высота шапки не зависит от размера букв имени (fitNow) */
   h1.two{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:14px;line-height:14.3px}
   .qual-btn{position:relative;font-size:19px;line-height:1}
@@ -711,6 +721,12 @@
       <button type="button" data-t="more" role="tab">👵 Отпуск</button>
     </div>
     <div class="lrows" id="lifeRows" data-tab="bars"></div>
+    <div id="nfBox" class="nf-line" hidden>
+      <span id="nfState" title="Сообщения от хомяка в Telegram: не чаще 2 раз в день, ночью молчит"></span>
+      <button type="button" class="nf-b main" id="nfToggle">Включить</button>
+      <button type="button" class="nf-b" id="nfTest" aria-label="Прислать пробное сообщение" hidden>Пробное</button>
+      <span id="nfMsg" class="vh" role="status"></span>
+    </div>
     <div id="lifeMore" hidden>
       <p class="sheet-note" style="margin:0 2px 8px">Уезжаешь? Отправь его погостить у бабушки: пока он там, шкалы не падают.</p>
       <div class="tabs" id="vacBtns">
@@ -722,6 +738,17 @@
       <p class="sheet-note">Растёт, только пока за ним ухаживают: шкалы в среднем выше половины. Два дня не заходил — заберёт бабушка (в хардкоре — нет).</p>
     </div>
     <button type="button" class="big-btn alt" id="tourAgain" style="margin-top:10px;height:46px;font-size:15px">📖 Обучалка: пройти заново</button>
+  </div>
+</div>
+
+<div class="sheet" id="nfOffer" hidden role="dialog" aria-modal="true" aria-labelledby="nfOfferT">
+  <div class="sheet-card">
+    <div class="birth-e" aria-hidden="true">🔔</div>
+    <div class="sheet-head"><h2 id="nfOfferT">Написать тебе?</h2></div>
+    <p class="stats">Хочешь, хомяк напишет, когда вернётся с работы или проголодается? Не чаще 2 раз в день, ночью молчит.</p>
+    <button type="button" class="big-btn" id="nfYes">Да</button>
+    <button type="button" class="big-btn alt" id="nfNo" style="margin-top:8px">Не надо</button>
+    <p class="restore-msg" id="nfOfferMsg" role="status"></p>
   </div>
 </div>
 
@@ -803,7 +830,7 @@ const STAR5 = (() => { let d = ''; for (let i = 0; i < 10; i++){ const r = i % 2
 const SPIRAL = (() => { let d = ''; for (let i = 0; i <= 64; i++){ const a = i / 64 * Math.PI * 4.4, r = 1 + i / 64 * 14; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + ' '; } return d; })();
 const SEED = 'M0 -9 C6 -6 6 6 0 10 C-6 6 -6 -6 0 -9 Z';
 /* Живой Хамстер: где на полу появляются кучки, подсолнух на слюнявчике малыша */
-const POO_AT = [[48, 528], [352, 532], [20, 550]];
+const POO_AT = [[96, 538], [304, 538], [88, 504]];
 const POO_SVG = POO_AT.map(([x, y]) => `<g class="poo" transform="translate(${x} ${y})" style="display:none">
     <path d="M-12 -30 q-4 -8 0 -14 M12 -32 q4 -8 0 -14" stroke="#8DAA5C" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>
     <ellipse cx="0" cy="0" rx="22" ry="9" fill="#7A4A22" stroke="#2B1D14" stroke-width="3"/>
@@ -2326,7 +2353,7 @@ function missPlan(){
 }
 function missRun(){
   if (LIFE.missed) return;
-  LIFE.missed = true; LIFE.missWait = false;
+  LIFE.missed = true; LIFE.missWait = false; LIFE.missAt = clock();
   const long = LIFE.awayMs > MISS_LONG_MS;
   LIFE.missKind = long ? 'miss_long' : 'miss';
   const hop = (d, f) => setTimeout(() => { SP.bounce.v -= f; SFX.squeak(1.3, 2); }, d);
@@ -3817,7 +3844,7 @@ function notice(e, text, ms = 3000){
 }
 function lifeFun(x){ if (LF.sleep || lifeAway()) return; LF.n.fun = Math.min(100, LF.n.fun + x); LIFE.dirty = true; }
 function lifeChanged(){
-  LIFE.dirty = true; store.set(LKEY, LF); renderLife();
+  LIFE.dirty = true; nfRecalc(); store.set(LKEY, LF); renderLife();
   clearTimeout(LIFE.putT); LIFE.putT = setTimeout(lifePut, 4000);
 }
 function gamePay(score){
@@ -3961,7 +3988,7 @@ function eatItem(it, now){
   for (const k in e) n[k] = clamp(n[k] + e[k], 0, 100);
   if (it.fat) LF.fat = Math.min(100, LF.fat + it.fat);
   if (it.toilet && !LF.poopAt) LF.poopAt = lifeNow() + 2.5 * H_MS;
-  if (e.food) noteAct('eat');
+  if (e.food){ noteAct('eat'); LF.ate = lifeNow(); }   /* ate — когда ел в последний раз (для «голодный уже 8 часов») */
   S.chewUntil = now + 1100; S.lastAct = now; SFX.crunch(); SP.chL.v += 1.5; SP.chR.v += 1.5; buzz('light');
   for (let i = 0; i < 4; i++) spawn('spark', 200 + rnd(-50, 50), 250 + rnd(-20, 20), { vy:rnd(-90, -40), vx:rnd(-30, 30), life:.8, vr:160 });
   if (it.cure && LF.sick){
@@ -4191,7 +4218,7 @@ const CAR_SX = .74, CAR_SY = .9, GAR_K = .33, GAR_DX = 146, GAR_DX_FIX = -34;   
 const CAR_AT = x => `translate(${(2 + x).toFixed(1)} 509) scale(${CAR_SX} ${CAR_SY})`;
 const partOf = id => PARTS.find(x => x.id === id);
 function breakCar(c, from){
-  c.broken = true; c.fix = Math.round(from);
+  c.broken = true; c.fix = Math.round(from); c.rb = lifeNow();   /* rb — когда сломалась: по нему бот напишет «машина ждёт» */
   c.need = pick(PARTS).id; c.kind = c.need; c.needAt = Math.min(92, c.fix + Math.round(rnd(12, 35)));
 }
 function goDacha(){
@@ -4264,7 +4291,7 @@ function buyCards(box, items, sel, onSel, onBuy, note){
   const it = items.find(x => x.id === sel && !x.lock);
   if (it){
     const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'big-btn'; bb.style.marginTop = '8px'; bb.dataset.act = 'buy';
-    bb.textContent = `Купить «${it.name}» · ${rub(it.pay)} 🌻`; bb.addEventListener('click', () => { audioInit(); onBuy(it); }); box.appendChild(bb);
+    bb.textContent = `${it.extra ? 'Доплатить' : 'Купить'} «${it.name}» · ${rub(it.pay)} 🌻`; bb.addEventListener('click', () => { audioInit(); onBuy(it); }); box.appendChild(bb);
   }
 }
 function renderDachaTab(){
@@ -4293,7 +4320,7 @@ function renderCars(){
   if (!list.length){ const b = $('#carBuy'); b.textContent = ''; const p = document.createElement('p'); p.className = 'sheet-note'; p.textContent = '🏎️ У тебя лучшая машина. Дальше только гонять.'; b.appendChild(p); return; }
   buyCards($('#carBuy'), list, DC.selC, it => { if (it.lock){ toast(`🔒 «${it.name}»: ${it.lock.replace('🔒 ', '')}`, 2600); return; } DC.selC = DC.selC === it.id ? '' : it.id; renderCars(); }, it => buyCarM(it.id));
 }
-function openCars(){ if (!onTrip()) return; renderCars(); carSheetEl.hidden = false; }
+function openCars(){ if (!onTrip()) return; renderCars(); toastEl.classList.remove('on'); carSheetEl.hidden = false; }
 $('#carClose').addEventListener('click', () => { carSheetEl.hidden = true; });
 carSheetEl.addEventListener('click', e => { if (e.target === carSheetEl) carSheetEl.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') carSheetEl.hidden = true; });
@@ -4921,6 +4948,7 @@ function gfLoveAdd(x){
 function gfGift(id){
   const L = gfNow(), it = GF_GIFTS.find(x => x.id === id); if (!L || !it) return false;
   if (LF.coins < it.price){ toast(`${quipText('nomoney')} Не хватает семок: нужно ${it.price} 🌻`, 2400); return false; }
+  if (LF.gf.love >= 100 && !LF.gf.mad){ toast('💞 у неё и так полная — подарок сейчас пропадёт. Подожди, пока станет меньше 🎁', 3200); return false; }
   const fav = L.favG === it.id, gain = fav ? 20 : 10;
   LF.coins -= it.price; gfLoveAdd(gain);
   const wasMad = LF.gf.mad; LF.gf.mad = 0; LF.gf.low = LF.gf.love < 25 ? lifeNow() : 0;
@@ -5093,8 +5121,9 @@ function renderGifts(L){
   const grid = hx('div', 'ward-grid shop-grid');
   GF_GIFTS.forEach(it => {
     const fav = L.favG === it.id;
-    const b = hx('button', 'wcard' + (LF.coins < it.price ? ' locked' : '')); b.type = 'button';
-    b.append(hx('span', 'we', it.e), hx('span', 'wn', it.name), hx('span', 'ws', fav ? '⭐ любимый · 💞 +20' : '💞 +10'), hx('span', 'wp', it.price + ' 🌻'));
+    const full = LF.gf.love >= 100 && !LF.gf.mad;
+    const b = hx('button', 'wcard' + (LF.coins < it.price || full ? ' locked' : '')); b.type = 'button';
+    b.append(hx('span', 'we', it.e), hx('span', 'wn', it.name), hx('span', 'ws', full ? '💞 уже 100 — не нужен' : fav ? '⭐ любимый · 💞 +20' : '💞 +10'), hx('span', 'wp', it.price + ' 🌻'));
     b.addEventListener('click', () => { audioInit(); gfGift(it.id); }); grid.appendChild(b);
   });
   const bq = hx('button', 'wcard' + (LF.xam < XAM_BOUQ ? ' locked' : '')); bq.type = 'button';
@@ -5340,9 +5369,9 @@ function renderLifeSheet(){
   if (list.length){ const h = document.createElement('li'); h.innerHTML = '<b>Зал славы 🪦</b>'; g.appendChild(h); }
   list.forEach(x => { const li = document.createElement('li'); li.textContent = `${x.name} — ${x.days} ${plural(x.days, 'день', 'дня', 'дней')}`; g.appendChild(li); });
 }
-function lifeTab(t){ $('#lifeTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#lifeRows').dataset.tab = t; $('#lifeMore').hidden = t !== 'more'; $('#lifeRows').hidden = t === 'more'; }
+function lifeTab(t){ $('#lifeTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#lifeRows').dataset.tab = t; $('#lifeMore').hidden = t !== 'more'; $('#lifeRows').hidden = t === 'more'; nfRender(t); }
 $('#lifeTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) lifeTab(b.dataset.t); });
-function openLifeSheet(){ renderLifeSheet(); lifeTab('bars'); lifeSheetEl.hidden = false; }
+function openLifeSheet(){ renderLifeSheet(); lifeTab('bars'); lifeSheetEl.hidden = false; nfSync(); }
 $('#needsBtn').addEventListener('click', () => { audioInit(); openLifeSheet(); });
 $('#lifeClose').addEventListener('click', () => { lifeSheetEl.hidden = true; });
 lifeSheetEl.addEventListener('click', e => { if (e.target === lifeSheetEl) lifeSheetEl.hidden = true; });
@@ -5447,7 +5476,7 @@ function adopt(state, ver){
 function lifePut(keep){
   if (!dbOn() || !LIFE.synced) return Promise.resolve(null);
   if (LIFE.busy){ LIFE.again = true; return Promise.resolve('busy'); }
-  LIFE.busy = true; LIFE.dirty = false;
+  LIFE.busy = true; LIFE.dirty = false; nfRecalc();
   const sentCoins = LF.coins, sentAge = LF.age, sentXam = LF.xam || 0;
   return dbCall('hamster_life_put', { p_device:ME.id, p_secret:ME.secret, p_state:LF, p_ver:LF.ver || 0 }, keep).then(r => {
     if (!r) return;
@@ -5501,6 +5530,140 @@ document.addEventListener('visibilitychange', () => {
   for (let y = -400; y < 440; y += 44) b += `M-600 ${y} H1000 `;
   el('path', { d:b }, G('bTiles'));
 })();
+
+/* ---------- сообщения от бота (пакет «Чтобы возвращались», часть 2; 01.12.2026) ----------
+   Только в Telegram. Игра пишет на сервер LF.ev — «что и когда случится»; раз в 15 минут сервер сам решает, кому написать
+   (не чаще 2 в день, ночью по Минску молчит) и собирает текст. Токен бота в игре не нужен и его здесь нет. */
+const NFK = 'hamster.nf';
+const NF = Object.assign({ on:false, asked:false, busy:false, msg:'', fake:false, reply:null, cfg:null, cfgAt:0 }, (() => { const v = store.get(NFK, null); return v ? { on:!!v.on, asked:!!v.asked } : {}; })());
+const nfSave = () => store.set(NFK, { on:NF.on, asked:NF.asked });
+/* в тесте (?test=1) настоящего Telegram нет: hamster.nf.fake(app) подставляет его, и сеть всё равно не трогаем */
+const nfAvail = () => (IN_TG || NF.fake) && !!TG.app;
+function nfCall(fn, extra){
+  if (dbOn()) return dbCall(fn, Object.assign({ p_device:ME.id, p_secret:ME.secret }, extra || {}));
+  const r = NF.fake ? ((NF.reply && NF.reply[fn]) || (fn === 'hamster_notify_status' ? (NF.on ? 'on' : 'off') : 'ok')) : null;
+  return Promise.resolve(r);
+}
+/* события на будущее: [{k, at (мс), n?, nm?}], не больше 6, только впереди; пересчитываются при каждом изменении жизни */
+function nfRecalc(){
+  const now = lifeNow(), ev = [], add = (k, at, x) => { if (at > now && at < now + 3 * D_MS) ev.push(Object.assign({ k, at:Math.round(at) }, x || {})); };
+  if (!LF.dead && !LF.hosp && !LF.vac){
+    const T = LF.trip;
+    if (T && T.until && !T.date){
+      const p = tripPlace(T.id, false);
+      if (p && p.kind === 'work') add('work', T.until, { n:Math.max(0, Math.min(10000, Math.round(p.pay ? gfPay(p.pay) : 0))) });
+    }
+    if (T && T.date && T.until && T.id === 'car' && !T.ok) add('car', T.until);   /* свидание на машине сорвётся: поломка выяснится к возвращению */
+    const food = LF.n.food;
+    if (food > 15){
+      const slow = (LF.sleep ? 1 / 3 : 1) * (LF.nanny > now ? .5 : 1);
+      add('hungry', Math.max(now + (food - 15) / (RATE.food * slow) * H_MS, (LF.ate || LF.born || now) + 8 * H_MS));
+    } else add('hungry', now + 2 * H_MS);   /* ушёл уже голодным (еда ≤ 15): напомнить через 2 часа */
+    const c = LF.car;
+    if (hasCar() && carAgeOk() && c && c.broken && c.rb) add('car', c.rb + 25 * 6e4);
+    if (LF.gf && LF.gf.chat > now){ const g = gfOf(LF.gf.id); add('gf', LF.gf.chat, { nm:g ? g.name : '' }); }
+    const nk = ST.n + 1;
+    if (chestKindOf(nk) && (ST.last === todayKey() || ST.last === yesterdayKey())){
+      const d = new Date(now); if (ST.last === todayKey()) d.setDate(d.getDate() + 1);
+      d.setHours(10, 0, 0, 0); add('chest', d.getTime());   /* 10:00 по часам устройства */
+    }
+  }
+  ev.sort((a, b) => a.at - b.at);
+  const seen = {}, out = [];
+  ev.forEach(e => { if (!seen[e.k + ':' + (e.k === 'car' ? e.at : '')] && out.length < 6){ seen[e.k + ':' + (e.k === 'car' ? e.at : '')] = 1; out.push(e); } });
+  LF.ev = out;
+}
+const NF_TXT = {
+  ok:'Готово: хомяк напишет, когда что-то случится 🐹', no_token:'Бот ещё не настроен — попробуй позже', bad_init:'Telegram не подтвердил вход — закрой игру и открой заново',
+  forbidden:'Игра ещё не сохранилась на сервере — подожди минуту и попробуй снова', net:'Нет связи — попробуй позже', denied:'Без разрешения Telegram бот не сможет писать', timeout:'Telegram не ответил — попробуй ещё раз',
+  old:'Обнови Telegram — в старой версии это не работает', off_ok:'Выключено: бот больше не напишет, твой id в Telegram стёрт с сервера', test_ok:'Отправил — загляни в чат с ботом', too_fast:'Пробное можно раз в 10 минут',
+  off:'Сообщения выключены', blocked:'Ты заблокировал бота — разблокируй его в чате и включи снова'
+};
+function nfRender(tab){
+  const box = $('#nfBox'); if (!box) return;
+  const t = tab || $('#lifeRows').dataset.tab;
+  box.hidden = !(nfAvail() && NF.cfg === true && t === 'info');   /* пока сервер не подтвердил, что бот настроен (токен в Vault), ничего не показываем */
+  if (box.hidden) return;
+  $('#nfState').textContent = NF.on ? '🔔 Сообщения: вкл' : '🔔 Сообщения: выкл';
+  const tg = $('#nfToggle'), ts = $('#nfTest');
+  tg.textContent = NF.busy ? '…' : NF.on ? 'Выключить' : 'Включить'; tg.classList.toggle('main', !NF.on); tg.disabled = NF.busy;
+  ts.hidden = !NF.on; ts.disabled = NF.busy;
+  $('#nfMsg').textContent = NF.msg;
+}
+function nfSay(m){ NF.msg = NF_TXT[m] || m || ''; if (NF.msg) toast('🔔 ' + NF.msg, 3400); nfRender(); }
+function nfEnable(done){
+  if (NF.busy || !nfAvail()) return;
+  const app = TG.app;
+  let okV = true; try { okV = !app.isVersionAtLeast || app.isVersionAtLeast('6.9'); } catch (_) {}
+  if (!okV || typeof app.requestWriteAccess !== 'function'){ nfSay('old'); if (done) done('old'); return; }
+  NF.busy = true; nfSay('');
+  let over = false, tm = 0;
+  const fin = r => { if (over) return; over = true; clearTimeout(tm); NF.busy = false; nfSay(r); if (done) done(r); };
+  tm = setTimeout(() => fin('timeout'), 10000);   /* Telegram мог не ответить: кнопка не должна зависнуть на «…» */
+  try {
+    app.requestWriteAccess(ok => {
+      if (over) return;
+      if (!ok){ fin('denied'); return; }
+      nfRecalc();
+      const go = () => nfCall('hamster_notify_optin', { p_init:app.initData || '' }).then(r => {
+        if (r === 'ok'){ NF.on = true; nfSave(); lifeChanged(); fin('ok'); } else fin(NF_TXT[r] ? r : 'net');
+      }).catch(() => fin('net'));
+      /* состояние с событиями уже на сервере или уйдёт следом; подписку ставим сразу */
+      go();
+    });
+  } catch (_) { fin('denied'); }
+}
+function nfDisable(){
+  if (NF.busy) return;
+  NF.busy = true; nfSay('');
+  nfCall('hamster_notify_optout').then(r => {
+    NF.busy = false;
+    if (r === 'ok' || (!dbOn() && NF.fake)){ NF.on = false; nfSave(); nfSay('off_ok'); } else nfSay('net');
+  }).catch(() => { NF.busy = false; nfSay('net'); });
+}
+function nfTest(){
+  if (NF.busy || !NF.on) return;
+  NF.busy = true; nfSay('');
+  nfCall('hamster_notify_test').then(r => { NF.busy = false; nfSay(r === 'ok' ? 'test_ok' : NF_TXT[r] ? r : 'net'); }).catch(() => { NF.busy = false; nfSay('net'); });
+}
+/* при открытии «Как он?» сверяемся с сервером: мог заблокировать бота или включить на другом устройстве */
+function nfSync(){
+  if (!nfAvail() || (!dbOn() && !NF.fake) || NF.busy) return Promise.resolve();
+  NF.cfgAt = Date.now();
+  return nfCall('hamster_notify_status').then(r => {
+    if (r === 'no_token'){ NF.cfg = false; nfOfferEl.hidden = true; nfRender(); return; }
+    if (r === 'on' || r === 'off' || r === 'blocked' || r === 'forbidden') NF.cfg = true;
+    if (r === 'on' && !NF.on){ NF.on = true; nfSave(); }
+    else if ((r === 'off' || r === 'blocked') && NF.on){ NF.on = false; nfSave(); if (r === 'blocked') NF.msg = NF_TXT.blocked; }
+    nfRender();
+  }).catch(() => {});
+}
+$('#nfToggle').addEventListener('click', () => { audioInit(); buzz('sel'); if (NF.on) nfDisable(); else nfEnable(); });
+$('#nfTest').addEventListener('click', () => { buzz('sel'); nfTest(); });
+/* мягкое предложение — один раз, после обучалки (или у тех, кто её уже видел) */
+const nfOfferEl = $('#nfOffer');
+function nfOfferReady(){
+  return nfAvail() && !NF.asked && !NF.on && tourSeen() && !TOURS.on && LF.named && !LF.dead && !LF.hosp && !LF.vac && !S.hatch && !GAME.on && welEl.hidden && birthEl.hidden
+    && ![shopEl, cityEl, wardEl, lifeSheetEl, collSheet, boardEl, hlEl, chestEl].some(x => x && !x.hidden) && nfOfferEl.hidden
+    && NF.cfg === true
+    && !LIFE.missWait && !(LIFE.awayMs > MISS_MS && !LIFE.missed) && !(LIFE.missAt && clock() - LIFE.missAt < 9000);   /* не поверх «Я скучал!»: после неё */
+}
+function nfOfferShow(){
+  if (!nfOfferReady()) return false;
+  NF.asked = true; nfSave(); $('#nfOfferMsg').textContent = ''; nfOfferEl.hidden = false; return true;
+}
+$('#nfNo').addEventListener('click', () => { buzz('sel'); nfOfferEl.hidden = true; });
+$('#nfYes').addEventListener('click', () => {
+  audioInit(); buzz('sel'); const m = $('#nfOfferMsg');
+  nfEnable(r => { if (r === 'ok'){ nfOfferEl.hidden = true; toast('🔔 Готово: хомяк напишет, когда что-то случится', 2600); } else m.textContent = NF_TXT[r] || ''; });
+});
+nfOfferEl.addEventListener('click', e => { if (e.target === nfOfferEl) nfOfferEl.hidden = true; });
+setInterval(() => {
+  if (TEST && !NF.fake) return;
+  if (NF.cfg === null && nfAvail() && Date.now() - NF.cfgAt > 30000) nfSync();   /* узнать, настроен ли бот (раз в полминуты, пока не узнали) */
+  nfOfferShow();
+}, 5000);
+setTimeout(() => { if (!TEST) nfSync(); }, 2500);
 
 /* ---------- окно «Качества» ---------- */
 const collSheet = $('#collSheet');
@@ -5595,6 +5758,7 @@ function tourEnd(){
   store.set(TOUR_KEY, true);
   if (!onTrip()) setRoom('room', true);
   if (LIFE.missWait) setTimeout(missRun, 900);
+  setTimeout(nfOfferShow, 1500);
 }
 $('#tourNext').addEventListener('click', () => { audioInit(); buzz('sel'); if (TOURS.i >= TOURS.list.length - 1) tourEnd(); else tourGo(TOURS.i + 1); });
 $('#tourSkip').addEventListener('click', () => { buzz('sel'); tourEnd(); });
@@ -5636,6 +5800,8 @@ window.hamster = {
     skip(ms){ LIFE.skip += ms; lifeTick(); },
     away(ms){ LIFE.awayMs = ms; LIFE.missed = false; LIFE.missWait = false; LIFE.missKind = ''; S.started = false; },
     miss:() => ({ done:!!LIFE.missed, wait:!!LIFE.missWait, kind:LIFE.missKind || '' }),
+    nf:{ fake:app => { NF.fake = true; NF.cfg = true; TG.app = app; nfRender(); }, sync:() => nfSync(), cfg:v => { if (v !== undefined) NF.cfg = v; return NF.cfg; }, unfake:() => { NF.fake = false; NF.cfg = null; TG.app = null; NF.on = false; NF.asked = false; NF.msg = ''; NF.busy = false; NF.reply = null; nfOfferEl.hidden = true; nfRender(); }, reply:r => { NF.reply = r; },
+         state:() => ({ on:NF.on, asked:NF.asked, busy:NF.busy, msg:NF.msg, avail:nfAvail() }), recalc:() => { nfRecalc(); return LF.ev.map(e => Object.assign({}, e)); }, offer:() => nfOfferShow(), ev:() => (LF.ev || []).map(e => Object.assign({}, e)) },
     chest:{ week:() => streakWeek(), give:(n, t) => chestGive(n, t), open:k => chestOpen(k), kind:n => chestKindOf(n), broken:() => brokenStreak(), render:() => renderWeek(), close:() => chestClose() },
     set(o){ if (o.n) Object.assign(LF.n, o.n); const r = Object.assign({}, o); delete r.n; Object.assign(LF, r); lifeChanged(); },
     grow(days){ LF.age = days * D_MS + 1000; lifeTick(); AGE.snap = true; },
