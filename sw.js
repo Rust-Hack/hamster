@@ -1,6 +1,6 @@
 /* Хамстер: работа без интернета. Страница — сначала из сети (чтобы обновления доходили сразу), без сети — из кеша.
    Картинки — из кеша. Запросы к базе (другой адрес) сюда не попадают. При изменении файлов поднять номер версии. */
-const CACHE = 'hamster-app-v14';
+const CACHE = 'hamster-app-v15';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/privacy.html')) return;   // не подменять ею сохранённую страницу игры
   if (req.mode === 'navigate'){
     e.respondWith(
       fetch(req)
