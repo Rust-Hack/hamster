@@ -9,8 +9,9 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Запрос к счётчикам Хамстера
+      # с базы v14 счётчики (hamster_stats) игровому ключу закрыты; стучимся в запись захода несуществующего номера — ничего не пишется
+      - name: Запрос к базе Хамстера
         run: |
-          curl -fsS -X POST "https://kpeulpgrojmcxqizgdhy.supabase.co/rest/v1/rpc/hamster_stats" \
+          curl -fsS -X POST "https://kpeulpgrojmcxqizgdhy.supabase.co/rest/v1/rpc/hamster_log_visit" \
             -H "apikey: sb_publishable_TA0mZa_ikApfY4lGoNsqRQ_muU7s3_l" \
-            -H "Content-Type: application/json" -d '{}'
+            -H "Content-Type: application/json" -d '{"p_device":"00000000-0000-0000-0000-000000000000"}'
