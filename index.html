@@ -10,23 +10,48 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Хамстер">
 <meta property="og:title" content="Хамстер — заведи своего хомяка">
-<meta property="og:description" content="Роди хомяка, корми, мой, укладывай спать, води на работу и в зал — и он вырастет. Собери все 19 качеств и обгони друзей.">
+<meta property="og:description" content="Роди хомяка, корми, мой, укладывай спать, води на работу и в зал — и он вырастет. Собери все 19 эмоций и обгони друзей.">
 <meta property="og:url" content="https://rust-hack.github.io/hamster/">
 <meta property="og:image" content="https://rust-hack.github.io/hamster/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
+<!-- свои значки нужны с первого экрана: качаем вместе со скриптами, а не после них -->
+<link rel="preload" href="/hamster/assets/ham-glyphs-DBq4pTPr.woff" as="font" type="font/woff" crossorigin>
+<!-- заставка, пока игра грузится: закрывает недорисованный экран. Логотип проступает не сразу — при быстрой загрузке ничего не мигает. Убирает её src/game/splash.ts -->
+<style>#splash{z-index:9999;text-align:center;background:var(--bg,#f4ede4);color:var(--muted,#7a6a5d);flex-direction:column;justify-content:center;align-items:center;padding:24px;font:600 17px/1.35 ui-rounded,SF Pro Rounded,-apple-system,BlinkMacSystemFont,system-ui,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;transition:opacity .22s;display:flex;position:fixed;inset:0}#splash.off{opacity:0;pointer-events:none}#splash>*{animation:.3s .25s both splashIn}#splash img{border:3px solid #2b1d14;border-radius:26px;width:104px;height:104px;box-shadow:0 5px #2b1d14}#splash p{white-space:pre-line;margin:24px 0 14px}#splash i{background:#7a6a5d47;border-radius:4px;width:132px;height:8px;position:relative;overflow:hidden}#splash i:after{content:"";background:#e58a3a;border-radius:4px;width:44px;animation:1.1s ease-in-out infinite alternate splashRun;position:absolute;top:0;bottom:0;left:0}#splash button{color:#2b1d14;min-height:48px;font:inherit;background:#e58a3a;border:0;border-radius:16px;padding:0 28px;font-weight:800;display:none}#splash.bad>*{animation:none}#splash.bad i{display:none}#splash.bad button{display:block}@keyframes splashIn{0%{opacity:0}}@keyframes splashRun{to{transform:translate(88px)}}@media (prefers-reduced-motion:reduce){#splash i:after{width:100%;animation:none}}</style>
+<script>
+/* в Telegram тема своя (она в адресе): сразу светлая или тёмная, без мигания. Формула — как в скрипте Telegram, дальше тему ведёт telegram.ts */
+(function(){
+  var m=/tgWebAppThemeParams=[^&]*?%22bg_color%22%3A%22%23([0-9a-f]{6})/i.exec(location.hash);if(!m)return;
+  var c=parseInt(m[1],16),r=c>>16,g=c>>8&255,b=c&255;
+  document.documentElement.setAttribute('data-theme',Math.sqrt(.299*r*r+.587*g*g+.114*b*b)<120?'dark':'light');
+})();
+/* загрузка сорвалась: один раз пробуем заново сами, потом — кнопка. t — готовая причина (без повтора) */
+function splashFail(t){
+  var s=document.getElementById('splash'),again=false;
+  if(!s){if(document.readyState==='loading')addEventListener('DOMContentLoaded',function(){splashFail(t)});return}
+  if(s.getAttribute('data-ok')||s.className)return;
+  if(!t){try{again=navigator.onLine!==false&&!sessionStorage.getItem('hamster.reload');sessionStorage.setItem('hamster.reload','1')}catch(e){}}
+  if(again){setTimeout(function(){location.reload()},1500);return}
+  s.className='bad';s.getElementsByTagName('p')[0].textContent=(t||'Не загрузилось.')+'\nПроверь интернет';
+}
+addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&(t.src||'').indexOf(location.origin)===0)splashFail()},true);
+setTimeout(function(){splashFail('Долго грузится.')},20000);
+</script>
 <link rel="manifest" href="/hamster/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/hamster/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Хамстер">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <script type="module" crossorigin src="/hamster/assets/index-DZWbwwkw.js"></script>
-  <link rel="stylesheet" crossorigin href="/hamster/assets/index-CNjqcT-3.css">
+  <script type="module" crossorigin src="/hamster/assets/index-CByr2c2c.js"></script>
+  <link rel="stylesheet" crossorigin href="/hamster/assets/index-C7ap9z1v.css">
+  <link rel="modulepreload" crossorigin href="/hamster/assets/boot-28HG2eoW.js">
 </head>
 <body>
+<div id="splash" role="status"><img src="/hamster/icon-192.png" width="104" height="104" alt=""><p>Хомяк просыпается…</p><i></i><button type="button" onclick="location.reload()">Ещё раз</button></div>
 <div id="root"></div>
 </body>
 </html>
